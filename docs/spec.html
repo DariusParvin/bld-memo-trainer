@@ -126,17 +126,18 @@
 
   <h3>Flow</h3>
   <ol>
-    <li><strong>Setup</strong> — pick: edges / corners / both; sequence length (default edges 12, corners 8; or "random realistic range"); grouping (pairs on/off).</li>
+    <li><strong>Setup</strong> — pick which pieces are scrambled: edges / corners / both, or a single layer (U / E / D); grouping (pairs on/off).</li>
     <li><strong>Memo</strong> — sequence shown, timer running. Press <kbd>Space</kbd> when done (optional time limit).</li>
     <li><strong>Recall</strong> — sequence hidden. Type the letters (case‑insensitive, spaces ignored). Optional delay or distraction before recall, to mimic the execution gap.</li>
     <li><strong>Result</strong> — memo time, correct/incorrect per position, diff view (missing / swapped / wrong letter). <kbd>Enter</kbd> for next.</li>
   </ol>
 
-  <h3>Generation rules (v1)</h3>
+  <h3>Generation (v1) — realistic from day one</h3>
   <ul>
-    <li>Alphabet A–X, excluding the buffer piece's letters (configurable buffer).</li>
-    <li>No two consecutive letters from the same piece.</li>
-    <li>Optional "pure random" mode that ignores the rules, for raw letter memory.</li>
+    <li><strong>Random valid state:</strong> random permutation + orientation of the chosen pieces, respecting cube constraints (corner twist sum ≡ 0 mod 3, even edge flips, matching corner/edge permutation parity). Unchosen pieces stay solved.</li>
+    <li><strong>Tracer:</strong> Old Pochmann from the buffer (UR edges, UBL corners), with cycle breaks, flipped/twisted pieces and parity. Output is the memo letters.</li>
+    <li><strong>Scramble notation:</strong> solve the state with a library (cubing.js) and invert it, so the memo can be checked on a real cube.</li>
+    <li><strong>Layer training:</strong> scramble only one layer's pieces. Bottom layer has no buffers in it, so it doubles as cycle‑break practice.</li>
   </ul>
 
   <h3>Stats (localStorage)</h3>
@@ -146,35 +147,33 @@
   </ul>
 
   <h3>Out of scope for v1</h3>
-  <p>Real scrambles, cube images, letter‑pair image dictionary, execution algorithms, spaced repetition.</p>
+  <p>Cube images / visual tracing, filtered drills, letter‑pair image dictionary, execution algorithms, spaced repetition.</p>
 
   <h2 id="roadmap">5. Roadmap</h2>
   <p>Each phase is shippable on its own. Order is a proposal — we can reshuffle.</p>
 
   <div class="phase">
-    <h3>v1 · Letter drill <span class="tag now">Now</span></h3>
-    <p class="value">Practise remembering letter strings quickly.</p>
-    <ul><li>Flow above; realistic‑ish generation rules; local stats.</li></ul>
+    <h3>v1 · Realistic memo drill <span class="tag now">Now</span></h3>
+    <p class="value">Practise remembering the exact letters a real solve would give you.</p>
+    <ul><li>Random‑state engine + Old Pochmann tracer + scramble notation; edges / corners / layer modes; local stats.</li></ul>
   </div>
 
   <div class="phase">
-    <h3>v2 · Letter‑pair images <span class="tag next">Next</span></h3>
+    <h3>v2 · Mistake heatmap <span class="tag next">Next</span></h3>
+    <p class="value">See exactly where your memo breaks down.</p>
+    <ul>
+      <li>Error rates by letter pair, by position in the sequence, and by sticker on the cube net.</li>
+      <li>Nice to have: filtered drills (cycle breaks, flips/twists, parity, long memo).</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>v3 · Letter‑pair images <span class="tag next">Next</span></h3>
     <p class="value">Most BLD memo is really letter‑pair → image recall; train that directly.</p>
     <ul>
       <li>Editable letter‑pair dictionary (e.g. <code>BK</code> → "book"), import/export JSON/CSV.</li>
       <li>Flashcard drill: pair → image (and reverse), with spaced repetition and per‑pair difficulty.</li>
       <li>Memo drill shows the image as a hint after the attempt for pairs you got wrong.</li>
-    </ul>
-  </div>
-
-  <div class="phase">
-    <h3>v3 · Real scrambles <span class="tag next">Next</span></h3>
-    <p class="value">Sequences match what a real solve would produce.</p>
-    <ul>
-      <li>Cube state model in JS + random‑state scramble generation (or random‑move to start).</li>
-      <li>Tracer: buffer → cycles → cycle breaks → letters, for Old Pochmann (and M2 edges).</li>
-      <li>Correct distributions of length, cycle breaks, flipped/twisted pieces, parity.</li>
-      <li>Show the scramble notation alongside the memo, so it's checkable on a real cube.</li>
     </ul>
   </div>
 
@@ -218,7 +217,7 @@
 
   <h2 id="tech">6. Tech approach</h2>
   <ul>
-    <li><strong>Plain HTML/CSS/JS</strong> with ES modules, no build step to start. Can add TypeScript + Vite later if the cube engine gets big.</li>
+    <li><strong>Plain HTML/CSS/JS</strong> with ES modules, no build step to start. <strong>cubing.js</strong> (ES module from CDN) for solving → scramble notation, and later cube rendering. Can add TypeScript + Vite later if the cube engine gets big.</li>
     <li><strong>Hosting:</strong> GitHub Pages straight from the repo — free, no backend.</li>
     <li><strong>Persistence:</strong> <code>localStorage</code> (IndexedDB if history grows); export/import JSON for backup.</li>
     <li><strong>Structure:</strong>
@@ -247,6 +246,7 @@
   <ul>
     <li>"Delay before recall" slider that simulates execution time (30–90s) with a distraction task.</li>
     <li>Heatmap of which letter pairs you get wrong most.</li>
+    <li><strong>Nice to have — filtered drills:</strong> full random scrambles kept only if they match a property (2+ cycle breaks, flipped edge, twisted corner, parity, long memo).</li>
     <li>Daily streak / target reps.</li>
     <li>Audio mode: letters read aloud instead of shown (for audio corner memo).</li>
     <li>Share a drill via URL (seeded generator), so two people can race the same sequence.</li>
