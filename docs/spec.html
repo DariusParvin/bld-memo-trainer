@@ -18,15 +18,18 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 96px; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 96px; }
   h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
   h2 { font-size: 1.3rem; margin: 3rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-  h3 { font-size: 1.05rem; margin: 1.5rem 0 .4rem; }
-  p, li { color: var(--fg); }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+  h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; }
   .sub { color: var(--muted); margin: 0 0 1.5rem; }
   .meta { font-size: .85rem; color: var(--muted); }
-  code, kbd { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace;
+  code, kbd { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace;
               background: var(--accent-soft); padding: .08em .35em; border-radius: 4px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+        overflow-x: auto; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre code { background: none; padding: 0; }
   nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
             padding: 12px 18px; margin: 1.5rem 0; font-size: .95rem; }
   nav.toc ol { margin: .25rem 0; padding-left: 1.2rem; columns: 2; }
@@ -35,20 +38,15 @@
              padding: 10px 14px; border-radius: 6px; margin: 1rem 0; }
   table { border-collapse: collapse; width: 100%; font-size: .93rem; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  th { font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
   .scroll { overflow-x: auto; }
-
-  /* Roadmap */
-  .phase { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-           padding: 14px 18px; margin: 12px 0; position: relative; }
+  .phase { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
   .phase h3 { margin: 0 0 .2rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
   .tag { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
          padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
   .tag.now { color: var(--now); } .tag.next { color: var(--done); } .tag.later { color: var(--later); }
   .phase .value { color: var(--muted); margin: 0 0 .4rem; font-style: italic; }
   .phase ul { margin: .3rem 0; padding-left: 1.2rem; }
-
-  /* Cube net */
   .net { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; justify-content: start; margin: 1rem 0; }
   .face { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 2px; }
   .face.blank { visibility: hidden; }
@@ -57,210 +55,377 @@
   .st.center { font-weight: 800; opacity: .75; }
   .st.buf { outline: 2px dashed #111; outline-offset: -4px; }
   .legend { font-size: .85rem; color: var(--muted); }
-
+  .must { color: var(--done); font-weight: 600; } .should { color: var(--accent); font-weight: 600; } .could { color: var(--later); font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
   <h1>BLD Memo Trainer</h1>
-  <p class="sub">A no‑backend web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann / M2), in isolation.</p>
-  <p class="meta">Status: draft v0.1 · Last updated 2026‑11‑27</p>
+  <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
+  <p class="meta">Status: <strong>v1 ready for implementation</strong> · Last updated 2026‑11‑27 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
     <ol>
       <li><a href="#problem">Problem &amp; goals</a></li>
-      <li><a href="#background">Background: lettering &amp; memo</a></li>
-      <li><a href="#principles">Principles</a></li>
-      <li><a href="#v1">v1 spec (first build)</a></li>
+      <li><a href="#principles">Design principles</a></li>
+      <li><a href="#ladder">Difficulty ladder</a></li>
+      <li><a href="#background">Lettering &amp; tracing</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+      <li><a href="#v1">v1 functional spec</a></li>
+      <li><a href="#engine">v1 engine spec</a></li>
+      <li><a href="#ui">v1 UI spec</a></li>
+      <li><a href="#tech">Tech &amp; structure</a></li>
+      <li><a href="#tests">Testing &amp; acceptance</a></li>
+      <li><a href="#plan">Implementation plan</a></li>
       <li><a href="#roadmap">Roadmap</a></li>
-      <li><a href="#tech">Tech approach</a></li>
-      <li><a href="#questions">Open questions</a></li>
+      <li><a href="#process">How we work</a></li>
       <li><a href="#ideas">Idea parking lot</a></li>
     </ol>
   </nav>
 
+  <!-- ============================================================ -->
   <h2 id="problem">1. Problem &amp; goals</h2>
-  <p>Practising BLD memo on a real cube is slow: scramble, memorise, solve (or at least trace), then check. Most of that loop isn't memory practice. This app strips the loop down to the part that's being trained.</p>
+  <p>Practising BLD memo on a real cube is slow: scramble, memorise, solve or trace, then check. Most of that loop isn't memory practice. This app strips the loop down to the part being trained.</p>
   <ul>
-    <li><strong>Goal:</strong> many fast, focused memo reps per session, with honest feedback (accuracy + time).</li>
-    <li><strong>Goal:</strong> grow iteratively — every release is independently useful.</li>
-    <li><strong>Long‑term:</strong> an all‑in‑one BLD trainer: real scrambles → memo tracing → recall → execution drills → full timed solves.</li>
-    <li><strong>Non‑goals (for now):</strong> accounts, backend, sync, 3D rendering, big cubes.</li>
+    <li><strong>Goal:</strong> many fast, focused memo reps per session, with honest, specific feedback.</li>
+    <li><strong>Goal:</strong> memo is always <em>realistic</em> — the exact letters a real scramble would produce.</li>
+    <li><strong>Goal:</strong> grow iteratively; every release is independently useful.</li>
+    <li><strong>Long‑term:</strong> an all‑in‑one BLD trainer — memo, tracing, execution drills, full timed solves.</li>
+    <li><strong>Non‑goals (for now):</strong> accounts, backend, sync, big cubes, accessibility for colour‑blindness (the cube itself requires colour vision).</li>
   </ul>
 
-  <h2 id="background">2. Background: lettering &amp; memo</h2>
-  <p>Each sticker that isn't a centre gets a letter. The common scheme is <strong>Speffz</strong>: each face gets four letters, assigned clockwise starting top‑left. Corners and edges reuse the same 24 letters (A–X), so each face shows its letters twice — once on corners, once on edges.</p>
+  <!-- ============================================================ -->
+  <h2 id="principles">2. Design principles</h2>
+  <ol>
+    <li><strong>Train the real skill.</strong> Every feature maps to a sub‑skill of a real solve. If it doesn't, it's a game — fine, but label it.</li>
+    <li><strong>Rep speed is king.</strong> Result → next memo in under 2 s and one tap. Never block a drill on a slow load (pre‑generate in the background).</li>
+    <li><strong>One job per screen.</strong> Memo shows memo. Extras (scramble, stats, settings) are one tap away.</li>
+    <li><strong>Specific feedback.</strong> "You swapped X and N", not "2 wrong". Store raw data so later heatmaps are possible.</li>
+    <li><strong>Phone first.</strong> Primary action in the bottom thumb zone, custom keypad (never the OS keyboard), screen awake during memo. Desktop gets the same UI centred, plus keyboard shortcuts.</li>
+    <li><strong>Opinionated defaults, few visible options.</strong> Settings out of the way.</li>
+    <li><strong>User controls difficulty.</strong> Never auto‑promote; show stats that hint when you're ready.</li>
+    <li><strong>Engine correctness is non‑negotiable.</strong> The cube model, generator and tracer are covered by tests; presentation is where we experiment freely.</li>
+  </ol>
 
-  <div class="net" id="net" aria-label="Speffz lettering on an unfolded cube"></div>
-  <p class="legend">Uppercase = corner letters, lowercase = edge letters. Speffz on a white‑top, green‑front cube. Dashed outline = Old Pochmann buffers: corner <code>A</code> (UBL) and edge <code>B</code> (UR). The M2 edge buffer would be <code>U</code> (DF).</p>
-
-  <h3>What gets memorised</h3>
-  <ul>
-    <li>Starting from the buffer, follow where each piece needs to go; each target sticker is one letter. When a cycle closes before all pieces are solved, a <em>cycle break</em> starts a new one at an unsolved piece.</li>
-    <li>A typical 3×3 scramble gives roughly <strong>10–14 edge letters</strong> and <strong>6–9 corner letters</strong>.</li>
-    <li>Letters are usually grouped into <strong>pairs</strong> (e.g. <code>BK QF MW</code>) and turned into words/images (edges) or sounds (corners).</li>
-    <li>An odd number of edge targets means <strong>parity</strong>, which affects execution.</li>
-  </ul>
-
-  <h3>Piece ↔ letter structure (matters for realistic sequences)</h3>
+  <!-- ============================================================ -->
+  <h2 id="ladder">3. Difficulty ladder</h2>
+  <p>The same memo can be <em>presented</em> in increasingly realistic ways. Each rung adds one real‑solve skill. Recall is always identical: type letters, the app checks. So presentation is a single setting backed by swappable renderers.</p>
   <div class="scroll">
   <table>
-    <tr><th>Type</th><th>Pieces (stickers on the same piece)</th></tr>
-    <tr><td>Edges</td><td><code>A‑Q</code> <code>B‑M</code> <code>C‑I</code> <code>D‑E</code> <code>F‑L</code> <code>G‑X</code> <code>H‑R</code> <code>J‑P</code> <code>K‑U</code> <code>N‑T</code> <code>O‑V</code> <code>S‑W</code></td></tr>
-    <tr><td>Corners</td><td><code>A‑E‑R</code> <code>B‑N‑Q</code> <code>C‑J‑M</code> <code>D‑F‑I</code> <code>G‑L‑U</code> <code>H‑S‑X</code> <code>K‑P‑V</code> <code>O‑T‑W</code></td></tr>
+    <tr><th>Level</th><th>Presentation</th><th>Skill trained</th><th>When</th></tr>
+    <tr><td>1 · Letters</td><td>Plain letters <code>AL JF WT</code></td><td>Pure memory</td><td>v1</td></tr>
+    <tr><td>2 · Stickers <em>(default)</em></td><td>Letters on face‑coloured sticker tiles (mockup B)</td><td>Memory + where letters live</td><td>v1</td></tr>
+    <tr><td>3 · Colours only</td><td>No letters. Primary‑colour tile + small trapezoid(s) in the adjacent colour(s), as if seen at an angle. Edges: 1 trapezoid. Corners: <strong>2</strong> trapezoids (one colour alone is ambiguous — e.g. white+blue is both corner A and B).</td><td>Sticker → letter lookup (as when tracing) + memory</td><td>v1.1 (after a design spike)</td></tr>
+    <tr><td>4 · Cube <em>(expert)</em></td><td>A 3D scrambled cube you drag to inspect (cubing.js <code>&lt;twisty-player&gt;</code>); optionally C‑style dark "focus" look</td><td>Full real memo: trace + letter + remember</td><td>v4</td></tr>
   </table>
   </div>
-  <p>Consequences for realistic memo: buffer stickers never appear; the same piece can't appear twice in a row; a piece only reappears as part of a cycle break.</p>
 
-  <h2 id="principles">3. Principles</h2>
-  <ul>
-    <li><strong>Useful every step.</strong> Each phase ships something worth practising with.</li>
-    <li><strong>Zero friction.</strong> Open the page, press a key, drill. No sign‑up, works offline.</li>
-    <li><strong>Keyboard first,</strong> touch friendly second.</li>
-    <li><strong>Measure everything.</strong> Memo time, recall accuracy, per‑letter‑pair error rates — stored locally.</li>
-    <li><strong>Separate the engine from the UI.</strong> Sequence generation is a swappable module, so "random letters" can later become "letters from a real scramble" without touching the drill UI.</li>
-  </ul>
+  <!-- ============================================================ -->
+  <h2 id="background">4. Lettering &amp; tracing</h2>
+  <p>Scheme: <strong>Speffz</strong>. Each face gets four letters clockwise from top‑left (as seen looking at that face, with the cube in standard orientation: <strong>white top (U), green front (F)</strong>). Corners and edges reuse the same 24 letters A–X.</p>
 
-  <h2 id="v1">4. v1 spec — Letter sequence drill</h2>
-  <div class="callout">The smallest thing that's genuinely useful: show a letter sequence, hide it, type it back, see how you did.</div>
+  <div class="net" id="net" aria-label="Speffz lettering on an unfolded cube"></div>
+  <p class="legend">Uppercase = corner letters, lowercase = edge letters. Dashed = Old Pochmann buffers: corner <code>A</code> (UBL) and edge <code>B</code> (UR). Net layout: U above F; L F R B in a row; D below F. The B face is drawn as seen from behind.</p>
+
+  <h3>Faces → letters</h3>
+  <table>
+    <tr><th>Face</th><th>Colour</th><th>Letters</th></tr>
+    <tr><td>U</td><td>White</td><td>A B C D</td></tr>
+    <tr><td>L</td><td>Orange</td><td>E F G H</td></tr>
+    <tr><td>F</td><td>Green</td><td>I J K L</td></tr>
+    <tr><td>R</td><td>Red</td><td>M N O P</td></tr>
+    <tr><td>B</td><td>Blue</td><td>Q R S T</td></tr>
+    <tr><td>D</td><td>Yellow</td><td>U V W X</td></tr>
+  </table>
+  <p>Corner letters run TL, TR, BR, BL; edge letters run top, right, bottom, left — on each face as viewed.</p>
+
+  <h3>Pieces (stickers on the same piece)</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>Edges (12)</th><td><code>A‑Q</code> UB · <code>B‑M</code> UR <em>(buffer)</em> · <code>C‑I</code> UF · <code>D‑E</code> UL · <code>F‑L</code> LF · <code>J‑P</code> FR · <code>N‑T</code> RB · <code>H‑R</code> LB · <code>K‑U</code> DF · <code>O‑V</code> DR · <code>S‑W</code> DB · <code>G‑X</code> DL</td></tr>
+    <tr><th>Corners (8)</th><td><code>A‑E‑R</code> UBL <em>(buffer)</em> · <code>B‑N‑Q</code> UBR · <code>C‑J‑M</code> UFR · <code>D‑F‑I</code> UFL · <code>U‑G‑L</code> DFL · <code>V‑K‑P</code> DFR · <code>W‑O‑T</code> DBR · <code>X‑H‑S</code> DBL</td></tr>
+  </table>
+  </div>
+  <p>A piece's <em>primary</em> sticker is its U/D‑face sticker; for the four E‑slice edges it's the F/B‑face sticker (<code>L</code>, <code>J</code>, <code>T</code>, <code>R</code>). These tables are the source of truth; tests must verify the implementation reproduces them exactly.</p>
+
+  <h3>Old Pochmann tracing (per piece type)</h3>
+  <ol>
+    <li>Look at the sticker sitting on the buffer's reference sticker (edges: position <code>B</code>; corners: position <code>A</code>). Write the letter of the position where that sticker <em>belongs</em> (its home).</li>
+    <li>Go to that position, look at the sticker sitting there, write where it belongs. Repeat.</li>
+    <li>When the sticker you'd follow belongs to the buffer piece, the cycle is closed — write nothing for it.</li>
+    <li>If unsolved non‑buffer pieces remain, <strong>cycle break</strong>: write a letter of an unsolved piece not yet visited, then continue tracing from that position until you land back on that piece; write the letter you land on (it may be a different sticker of the same piece). Repeat until every non‑buffer piece is solved.</li>
+    <li>Pieces in place but flipped/twisted count as unsolved and are handled via cycle breaks (2 letters for a flipped edge, 2 for a twisted corner). Dedicated flip/twist algs are a later option.</li>
+    <li>The buffer piece's own orientation never needs letters — it's forced once all other pieces are solved.</li>
+    <li><strong>Parity</strong> = odd number of edge letters. (With Old Pochmann, edge count and corner count always have the same parity.)</li>
+  </ol>
+  <p>Typical full‑cube memo: roughly 10–14 edge letters and 6–9 corner letters.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="decisions">5. Decisions</h2>
+  <table>
+    <tr><th>Topic</th><th>Decision</th></tr>
+    <tr><td>Lettering</td><td>Speffz (configurable schemes = later)</td></tr>
+    <tr><td>Method</td><td>Old Pochmann for edges (buffer UR) and corners (buffer UBL). M2 = later.</td></tr>
+    <tr><td>Generation</td><td>Realistic from day one: random valid state → trace</td></tr>
+    <tr><td>Scramble notation</td><td>Yes, in v1 (solve state with cubing.js, invert)</td></tr>
+    <tr><td>Layer training</td><td>v1: scramble only one layer's pieces (U / E / D). Filtered drills = nice to have.</td></tr>
+    <tr><td>Default visual style</td><td><strong>Mockup B "Stickers"</strong> (<code>docs/mockups.html#B</code>). C's dark focus look inspires the later expert mode.</td></tr>
+    <tr><td>Memo timing</td><td>Free by default; optional time limit</td></tr>
+    <tr><td>Devices</td><td>Phone first; desktop supported (centred column, keyboard)</td></tr>
+    <tr><td>Recall input</td><td>Custom on‑screen keypad arranged by face (6 rows × 4); physical keyboard also works</td></tr>
+    <tr><td>Hosting</td><td>GitHub Pages, public repo</td></tr>
+  </table>
+
+  <!-- ============================================================ -->
+  <h2 id="v1">6. v1 functional spec — Realistic memo drill</h2>
+  <div class="callout">Open on phone → tap Start → realistic memo appears as coloured stickers → "Got it" → type recall on the face keypad → see exactly what was wrong and how long it took → tap Next. History persists. Nothing more; rock solid.</div>
+
+  <h3>Settings (persisted)</h3>
+  <table>
+    <tr><th>Setting</th><th>Options</th><th>Default</th></tr>
+    <tr><td>Quiz on</td><td>Edges + corners · Edges · Corners</td><td>Edges + corners</td></tr>
+    <tr><td>Scramble scope</td><td>Full cube · U layer · E slice · D layer</td><td>Full cube</td></tr>
+    <tr><td>Presentation</td><td>Stickers · Letters</td><td>Stickers</td></tr>
+    <tr><td>Group into pairs</td><td>on/off</td><td>on</td></tr>
+    <tr><td>Show scramble</td><td>on/off (shown collapsed behind a "Scramble" button during memo; always visible on result)</td><td>off</td></tr>
+    <tr><td>Memo time limit</td><td>off · 30 s · 60 s · 90 s · 120 s</td><td>off</td></tr>
+    <tr><td>Recall delay</td><td>off · 15 s · 30 s · 60 s (countdown screen between memo and recall, simulating execution)</td><td>off</td></tr>
+  </table>
+  <p>"Quiz on" and "Scramble scope" are independent. E.g. Full cube + Edges = full realistic scramble, only edges quizzed (parity can occur). E slice has no corners: if scope = E slice, quiz is forced to Edges (UI shows corners option disabled).</p>
 
   <h3>Flow</h3>
   <ol>
-    <li><strong>Setup</strong> — pick which pieces are scrambled: edges / corners / both, or a single layer (U / E / D); grouping (pairs on/off).</li>
-    <li><strong>Memo</strong> — sequence shown, timer running. Press <kbd>Space</kbd> when done (optional time limit).</li>
-    <li><strong>Recall</strong> — sequence hidden. Type the letters (case‑insensitive, spaces ignored). Optional delay or distraction before recall, to mimic the execution gap.</li>
-    <li><strong>Result</strong> — memo time, correct/incorrect per position, diff view (missing / swapped / wrong letter). <kbd>Enter</kbd> for next.</li>
+    <li><strong>Setup / home</strong> — mode cards (as mockup B), today's summary, Start.</li>
+    <li><strong>Memo</strong> — memo shown per section (Edges, Corners) with count and a "parity" label when edge count is odd. Timer counts up (or down if a limit is set; on expiry go to recall automatically). "Got it" (or <kbd>Space</kbd>) ends memo. Screen wake lock held.</li>
+    <li><strong>Recall delay</strong> (if enabled) — big countdown, skippable.</li>
+    <li><strong>Recall</strong> — sections with typed letters as sticker tiles (or plain letters in Letters mode). Active section highlighted; typing fills it; when the section reaches its expected length focus auto‑advances to the next section; tap a section to move focus back. Backspace deletes (crossing back into the previous section if the current one is empty). "Check" (or <kbd>Enter</kbd>) submits; allowed with fewer letters than expected.</li>
+    <li><strong>Result</strong> — score (correct / total), memo time, recall time, your recall with wrong letters outlined, a plain‑English mistakes line (e.g. "Swapped X and N", "Missed T", "Wrote J instead of F"), expected memo, scramble, mistakes on a cube net (mockup B), Next (or <kbd>Enter</kbd>).</li>
+    <li><strong>Stats</strong> — reachable from home: averages and history list (see below).</li>
+  </ol>
+  <p>If a memo comes out empty for the quizzed pieces (rare, e.g. solved E slice), regenerate silently.</p>
+
+  <h3>Scoring</h3>
+  <ul>
+    <li>Score each section separately, then sum. Align recall to expected with an edit‑distance (Levenshtein) alignment; <em>correct</em> = letters matched in place by the alignment. Adjacent transpositions are detected and reported as swaps (Damerau‑style).</li>
+    <li>Accuracy = correct / expected total. A "success" = 100% with no extra letters.</li>
+  </ul>
+
+  <h3>Stats &amp; history (localStorage)</h3>
+  <ul>
+    <li>Every attempt is stored (schema below) — keep raw memo and recall so the v2 heatmap can be computed from existing history.</li>
+    <li>Stats screen: today's count, success rate, averages of memo time and accuracy over last 5 / 12 / 50, current daily streak, and a scrollable history list (tap → that attempt's result screen).</li>
+    <li>Export / import history as JSON (simple buttons on stats screen).</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="engine">7. v1 engine spec</h2>
+  <p>All engine code is pure JS with no DOM access, so it runs under Node for tests.</p>
+
+  <h3>Cube model</h3>
+  <ul>
+    <li><strong>Piece model</strong> for generation: corner permutation <code>cp[8]</code>, corner orientation <code>co[8]</code> (0/1/2), edge permutation <code>ep[12]</code>, edge orientation <code>eo[12]</code> (0/1).</li>
+    <li><strong>Facelet model</strong> (54 stickers, Speffz‑addressable) for tracing, rendering and verification. Provide <code>toFacelets(pieceState)</code>.</li>
+    <li><strong>Move engine</strong> on the facelet model for face turns <code>U D L R F B</code> with <code>'</code> and <code>2</code>. Used to verify scrambles and in tests. Centres never move (no slice/wide moves, no rotations in v1).</li>
+  </ul>
+
+  <h3>Random state generation</h3>
+  <ul>
+    <li>Input: scope (<code>full | U | E | D</code>). Pieces outside the scope are solved; pieces inside are uniformly randomly permuted among the scope's slots and oriented.</li>
+    <li>Constraints: Σ co ≡ 0 (mod 3) · Σ eo ≡ 0 (mod 2) · parity(cp) = parity(ep). Generate uniformly: random perms, fix parity by swapping two pieces in a type that has ≥2 pieces in scope; random orientations with the last piece's orientation forced. For E slice (no corners), edge permutation must be even.</li>
+    <li>Use an injectable RNG (seedable, e.g. mulberry32) so tests and future "share a drill" are deterministic.</li>
+  </ul>
+
+  <h3>Tracer</h3>
+  <ul>
+    <li><code>trace(facelets, {edgeBuffer: "B", cornerBuffer: "A"}) → { edges: string[], corners: string[], parity: boolean }</code>, implementing §4.</li>
+    <li>Cycle‑break choice is deterministic: the alphabetically lowest letter among stickers of unsolved, unvisited, non‑buffer pieces.</li>
+    <li>Buffers are parameters (future M2 / other buffers).</li>
+  </ul>
+
+  <h3>Scramble notation</h3>
+  <ul>
+    <li>Use <strong>cubing.js</strong> (loaded as an ES module from its CDN) to solve the generated state, then invert the solution → scramble. Candidate API: <code>experimentalSolve3x3x3IgnoringCenters(pattern)</code> from <code>cubing/search</code>, building a <code>KPattern</code> from our piece state. Confirm the exact API and CDN URL in a spike; fallback: the <code>cubejs</code> Kociemba solver.</li>
+    <li>Do <strong>not</strong> use the <code>333bf</code> event scrambler: its scrambles include random whole‑cube orientation (wide moves), which breaks the fixed white‑top/green‑front lettering.</li>
+    <li>Scrambles use only face turns. Verify in tests (Node, if cubing.js runs there; otherwise a dev page) that applying the scramble to a solved cube yields the generated state.</li>
+    <li>Performance: generation of the memo is instant and local; scramble solving runs async (worker) and is pre‑computed for the <em>next</em> drill. If not ready yet, the memo still shows and the scramble fills in when available.</li>
+  </ul>
+
+  <h3>Storage schema (v1)</h3>
+<pre><code>localStorage["bld.settings.v1"] = { quiz, scope, presentation, pairs, showScramble, timeLimitS, recallDelayS }
+localStorage["bld.attempts.v1"] = [ {
+  id, ts,                         // ISO timestamp
+  settings: { quiz, scope, presentation },
+  scramble,                       // string | null
+  memo:   { edges: "ALJFWTCXNPH", corners: "DKSGPW" },
+  recall: { edges: "ALJFWTCNXPH", corners: "DKSGPW" },
+  memoMs, recallMs,
+  correct, total, success
+} ]</code></pre>
+  <p>Versioned keys; a future schema bump migrates or ignores old data, never crashes.</p>
+
+  <!-- ============================================================ -->
+  <h2 id="ui">8. v1 UI spec</h2>
+  <ul>
+    <li><strong>Visual reference:</strong> <code>docs/mockups.html</code>, version B (Stickers) for all four screens. Match its feel: light blue‑grey background, white rounded cards, bold sans, blue primary button at the bottom.</li>
+    <li><strong>Sticker tiles:</strong> letter on a tile in its face colour (white tiles get dark text and a visible border; yellow tiles dark text). Colours as in the spec's CSS variables.</li>
+    <li><strong>Keypad:</strong> 6 rows (U L F R B D) × 4 letters, each key in its face colour; backspace in the header; large "Check" button below. Keys ≥ 44 px tall on phones if space allows.</li>
+    <li><strong>Letters presentation:</strong> same layouts, letters rendered plain (monospace, dark) instead of tiles; keypad stays coloured.</li>
+    <li><strong>Layout:</strong> single column, max‑width ~480 px, centred on desktop. Respect safe‑area insets. No horizontal scroll at 360 px wide.</li>
+    <li><strong>Keyboard:</strong> letters A–X type, <kbd>Backspace</kbd> deletes, <kbd>Space</kbd> ends memo, <kbd>Enter</kbd> = check / next, <kbd>Esc</kbd> = back to home.</li>
+    <li><strong>Phone touches:</strong> Screen Wake Lock during memo (feature‑detect), <code>navigator.vibrate(10)</code> on keypress where supported, no zoom on double‑tap for the keypad.</li>
+    <li><strong>Theme:</strong> light only in v1.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="tech">9. Tech &amp; structure</h2>
+  <ul>
+    <li>Plain HTML/CSS/JS, ES modules, <strong>no build step</strong>. <code>index.html</code> at repo root (GitHub Pages serves it).</li>
+    <li>Dev: any static server, e.g. <code>python3 -m http.server</code> (ES modules don't load from <code>file://</code>).</li>
+    <li>Tests: Node's built‑in runner (<code>node --test</code>). Minimal <code>package.json</code> with <code>"type": "module"</code> and a <code>test</code> script; no runtime dependencies installed via npm.</li>
+    <li>Only external runtime dependency: cubing.js from CDN, isolated behind <code>src/scramble/</code> so it can be swapped.</li>
+  </ul>
+<pre><code>index.html
+styles.css
+src/
+  main.js              app bootstrap, routing between screens
+  cube/
+    scheme.js          Speffz tables, faces, colours, piece ↔ letters
+    state.js           piece model, toFacelets, solved state
+    moves.js           facelet move engine (U D L R F B, ', 2)
+    generate.js        random valid state per scope, seedable RNG
+    trace.js           Old Pochmann tracer
+  scramble/
+    scrambler.js       state → scramble string (cubing.js), async, prefetch
+  drill/
+    score.js           alignment, swaps, mistake descriptions
+    session.js         drill state machine (setup → memo → delay → recall → result)
+  ui/
+    screens/*.js       home, memo, delay, recall, result, stats
+    components/*.js    sticker tile, keypad, cube net
+  stats/
+    store.js           settings + attempts persistence, export/import
+    summary.js         averages, streaks, success rate
+test/
+  *.test.js</code></pre>
+
+  <!-- ============================================================ -->
+  <h2 id="tests">10. Testing &amp; acceptance</h2>
+  <h3>Engine tests (must pass)</h3>
+  <ul>
+    <li><strong>Scheme:</strong> every letter maps to exactly one edge sticker and one corner sticker; piece groupings equal the tables in §4.</li>
+    <li><strong>Moves:</strong> each move has order 4; <code>X X'</code> = identity; <code>(R U R' U')×6</code> = identity; known patterns (e.g. superflip, or a T‑perm swapping exactly UL/UR edges and UFR/UBR corners) behave as expected.</li>
+    <li><strong>Generator:</strong> over 10 000 seeded samples per scope, every state satisfies the three constraints; pieces outside scope are always solved; distribution looks uniform (each piece appears in each slot at a plausible rate).</li>
+    <li><strong>Tracer:</strong> solved cube → empty memo. A single 3‑cycle / known alg produces the expected hand‑computed letters (include several fixtures: simple cycle, cycle break, flipped edge in place, twisted corner in place, buffer in place but misoriented, parity).</li>
+    <li><strong>Tracer property test (key):</strong> for thousands of random states, <em>execute</em> the memo — for each letter, swap the buffer piece with the target piece so the buffer's sticker lands on the target letter — and assert all pieces end solved and oriented. Same for corners.</li>
+    <li><strong>Parity:</strong> parity flag ⇔ odd edge count ⇔ odd corner count (full scope).</li>
+    <li><strong>Scramble:</strong> applying the generated scramble to a solved cube reproduces the state, for every scope.</li>
+    <li><strong>Scoring:</strong> exact match, single wrong letter, adjacent swap, missing letter, extra letter, empty recall.</li>
+  </ul>
+  <h3>v1 acceptance checklist</h3>
+  <ul>
+    <li>Works on a phone at 360–430 px wide in Safari iOS and Chrome Android; works on desktop Chrome/Safari/Firefox.</li>
+    <li>Result → next memo in &lt; 2 s, one tap.</li>
+    <li>All settings in §6 work and persist across reloads.</li>
+    <li>History persists; stats screen correct; export/import round‑trips.</li>
+    <li>Scramble shown matches the memo when applied to a real cube (spot‑check manually a few times).</li>
+    <li>Deployed to GitHub Pages.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2 id="plan">11. Implementation plan (v1)</h2>
+  <p>Commit at the end of each milestone; <code>main</code> stays usable.</p>
+  <ol>
+    <li><strong>M1 · Engine</strong> — scheme, state, moves, generate, trace + all engine tests green.</li>
+    <li><strong>M2 · Scramble spike</strong> — confirm cubing.js API/CDN works in the browser (and in Node if possible); implement <code>scrambler.js</code> with prefetch; scramble verification test. Record findings in the decision log.</li>
+    <li><strong>M3 · Drill UI</strong> — home, memo, recall, result screens in style B, keypad, keyboard shortcuts, scoring.</li>
+    <li><strong>M4 · Settings, delay, time limit</strong>.</li>
+    <li><strong>M5 · Stats &amp; history</strong> — persistence, stats screen, export/import.</li>
+    <li><strong>M6 · Polish &amp; deploy</strong> — wake lock, haptics, phone testing, GitHub Pages, README with live link.</li>
   </ol>
 
-  <h3>Generation (v1) — realistic from day one</h3>
-  <ul>
-    <li><strong>Random valid state:</strong> random permutation + orientation of the chosen pieces, respecting cube constraints (corner twist sum ≡ 0 mod 3, even edge flips, matching corner/edge permutation parity). Unchosen pieces stay solved.</li>
-    <li><strong>Tracer:</strong> Old Pochmann from the buffer (UR edges, UBL corners), with cycle breaks, flipped/twisted pieces and parity. Output is the memo letters.</li>
-    <li><strong>Scramble notation:</strong> solve the state with a library (cubing.js) and invert it, so the memo can be checked on a real cube.</li>
-    <li><strong>Layer training:</strong> scramble only one layer's pieces. Bottom layer has no buffers in it, so it doubles as cycle‑break practice.</li>
-  </ul>
-
-  <h3>Stats (localStorage)</h3>
-  <ul>
-    <li>History of attempts: date, mode, length, memo time, accuracy.</li>
-    <li>Simple summary: last 5 / 12 / 50 averages; success rate (100% recall).</li>
-  </ul>
-
-  <h3>Out of scope for v1</h3>
-  <p>Cube images / visual tracing, filtered drills, letter‑pair image dictionary, execution algorithms, spaced repetition.</p>
-
-  <h2 id="roadmap">5. Roadmap</h2>
-  <p>Each phase is shippable on its own. Order is a proposal — we can reshuffle.</p>
-
+  <!-- ============================================================ -->
+  <h2 id="roadmap">12. Roadmap</h2>
   <div class="phase">
     <h3>v1 · Realistic memo drill <span class="tag now">Now</span></h3>
     <p class="value">Practise remembering the exact letters a real solve would give you.</p>
-    <ul><li>Random‑state engine + Old Pochmann tracer + scramble notation; edges / corners / layer modes; local stats.</li></ul>
+    <ul><li>Everything in §6–§11. Presentations: Stickers (default), Letters.</li></ul>
   </div>
-
+  <div class="phase">
+    <h3>v1.1 · Colours‑only presentation <span class="tag next">Next</span></h3>
+    <p class="value">Ladder level 3 — translate stickers to letters, like when tracing.</p>
+    <ul><li>Design spike first (mock edge + corner tokens), then implement as a third renderer.</li></ul>
+  </div>
   <div class="phase">
     <h3>v2 · Mistake heatmap <span class="tag next">Next</span></h3>
     <p class="value">See exactly where your memo breaks down.</p>
     <ul>
-      <li>Error rates by letter pair, by position in the sequence, and by sticker on the cube net.</li>
-      <li>Nice to have: filtered drills (cycle breaks, flips/twists, parity, long memo).</li>
+      <li>Error rates by letter pair, by position in the sequence, by sticker on the cube net — computed from stored history.</li>
+      <li>Optional per‑pair timing (C‑style "one pair at a time" memo mode) for richer data.</li>
+      <li>Nice to have: filtered drills (full scrambles kept only if they have 2+ cycle breaks, a flipped edge, a twisted corner, parity, or long memo).</li>
     </ul>
   </div>
-
   <div class="phase">
-    <h3>v3 · Letter‑pair images <span class="tag next">Next</span></h3>
-    <p class="value">Most BLD memo is really letter‑pair → image recall; train that directly.</p>
+    <h3>v3 · Letter‑pair images <span class="tag later">Later</span></h3>
+    <p class="value">Most BLD memo is letter‑pair → image recall; train that directly.</p>
     <ul>
-      <li>Editable letter‑pair dictionary (e.g. <code>BK</code> → "book"), import/export JSON/CSV.</li>
-      <li>Flashcard drill: pair → image (and reverse), with spaced repetition and per‑pair difficulty.</li>
-      <li>Memo drill shows the image as a hint after the attempt for pairs you got wrong.</li>
+      <li>Editable letter‑pair dictionary (e.g. <code>BK</code> → "book"), import/export.</li>
+      <li>Flashcards with spaced repetition; show images as hints on missed pairs.</li>
     </ul>
   </div>
-
   <div class="phase">
-    <h3>v4 · Visual tracing <span class="tag later">Later</span></h3>
-    <p class="value">Train the full memo skill: read the cube, not a pre‑digested string.</p>
+    <h3>v4 · Expert mode: 3D cube <span class="tag later">Later</span></h3>
+    <p class="value">Ladder level 4 — read the real cube, not a pre‑digested memo.</p>
     <ul>
-      <li>Render the scrambled cube as a 2D net (later: 3D / two‑view like a real cube in hand).</li>
-      <li>User traces and types their memo; app checks against the computed one and pinpoints the first mistake.</li>
-      <li>Tracing‑only speed drills (e.g. "what's the next target from here?").</li>
+      <li>Draggable 3D scrambled cube (cubing.js <code>&lt;twisty-player&gt;</code>), dark focus theme inspired by mockup C.</li>
+      <li>User traces and types memo; app pinpoints the first mistake.</li>
     </ul>
   </div>
-
   <div class="phase">
     <h3>v5 · Execution drills <span class="tag later">Later</span></h3>
-    <p class="value">Bridge from letters to moves.</p>
-    <ul>
-      <li>Letter → setup moves + swap alg (T‑perm / Y‑perm / M2 specials) flashcards.</li>
-      <li>Parity and flipped/twisted piece handling.</li>
-    </ul>
+    <ul><li>Letter → setup moves + swap alg (T‑perm / Y‑perm) flashcards; parity; flip/twist algs.</li></ul>
   </div>
-
   <div class="phase">
     <h3>v6 · Full BLD session <span class="tag later">Later</span></h3>
-    <p class="value">The real thing, with better feedback than a real cube gives.</p>
-    <ul>
-      <li>Timer with memo / execution split (spacebar or Stackmat‑style), DNF tracking, Ao5/Mo3.</li>
-      <li>Post‑solve: enter what went wrong, link back to the scramble's memo.</li>
-      <li>Possibly smart‑cube (Bluetooth) integration to detect execution errors.</li>
-    </ul>
+    <ul><li>Timer with memo/execution split, DNF tracking, Ao5/Mo3, post‑solve error notes; maybe smart‑cube support.</li></ul>
   </div>
-
   <div class="phase">
     <h3>Beyond <span class="tag later">Someday</span></h3>
-    <ul>
-      <li>3‑Style, other buffers, custom lettering schemes, floating buffers.</li>
-      <li>4×4 / 5×5 centres and wings, multi‑blind memo (many cubes, memory palaces).</li>
-      <li>PWA install + offline, export/backup of stats.</li>
-    </ul>
+    <ul><li>M2 / 3‑Style, other buffers, custom lettering, big cubes, multi‑blind, PWA install + offline, dark theme.</li></ul>
   </div>
 
-  <h2 id="tech">6. Tech approach</h2>
+  <!-- ============================================================ -->
+  <h2 id="process">13. How we work</h2>
   <ul>
-    <li><strong>Plain HTML/CSS/JS</strong> with ES modules, no build step to start. <strong>cubing.js</strong> (ES module from CDN) for solving → scramble notation, and later cube rendering. Can add TypeScript + Vite later if the cube engine gets big.</li>
-    <li><strong>Hosting:</strong> GitHub Pages straight from the repo — free, no backend.</li>
-    <li><strong>Persistence:</strong> <code>localStorage</code> (IndexedDB if history grows); export/import JSON for backup.</li>
-    <li><strong>Structure:</strong>
-      <ul>
-        <li><code>src/generators/</code> — sequence sources (random letters → real scrambles)</li>
-        <li><code>src/drills/</code> — drill UIs (letter drill, pair flashcards, tracing)</li>
-        <li><code>src/cube/</code> — lettering schemes, cube model, tracer (from v3)</li>
-        <li><code>src/stats/</code> — history + summaries</li>
-      </ul>
-    </li>
-    <li><strong>Tests:</strong> Node's built‑in test runner for pure logic (generation rules, tracer) — no browser needed.</li>
+    <li><strong>Engine vs presentation:</strong> engine changes need tests; presentation experiments go behind a setting (e.g. a new presentation mode), not a fork.</li>
+    <li><strong>Dogfood:</strong> use the deployed app daily on a real phone; ideas go to the parking lot, and only get promoted when using the app creates the need.</li>
+    <li><strong>Data decides:</strong> attempts record their presentation/settings, so modes can be compared by accuracy and memo time.</li>
+    <li><strong>Spikes:</strong> risky ideas (3D on phone, colour tokens) get a time‑boxed throwaway prototype on a branch first.</li>
+    <li><strong>Keep this spec current:</strong> when a decision changes during implementation, update the relevant section and add a line to the decision log.</li>
+  </ul>
+  <h3>Decision log</h3>
+  <ul>
+    <li>2026‑11‑27 — Speffz, Old Pochmann (UR / UBL), realistic generation, scramble notation via cubing.js, layer scope in v1, style B default, phone first.</li>
   </ul>
 
-  <h2 id="questions">7. Open questions</h2>
-  <ol>
-    <li>Lettering scheme: Speffz, or your own? (Should it be configurable from v1?)</li>
-    <li>Edges via Old Pochmann or M2? This decides the default edge buffer (UR vs DF).</li>
-    <li>How do you memo today — letter pairs → images, audio for corners, raw letters? Shapes v1 display and makes v2 more or less urgent.</li>
-    <li>Recall: type letters, or tap them on a letter grid / cube net?</li>
-    <li>Memo timing: free, fixed limit, or both?</li>
-    <li>Main device: laptop, phone, or both?</li>
-    <li>Should v3 (real scrambles) come before v2 (letter‑pair images)?</li>
-  </ol>
-
-  <h2 id="ideas">8. Idea parking lot</h2>
+  <!-- ============================================================ -->
+  <h2 id="ideas">14. Idea parking lot</h2>
   <ul>
-    <li>"Delay before recall" slider that simulates execution time (30–90s) with a distraction task.</li>
-    <li>Heatmap of which letter pairs you get wrong most.</li>
-    <li><strong>Nice to have — filtered drills:</strong> full random scrambles kept only if they match a property (2+ cycle breaks, flipped edge, twisted corner, parity, long memo).</li>
-    <li>Daily streak / target reps.</li>
-    <li>Audio mode: letters read aloud instead of shown (for audio corner memo).</li>
-    <li>Share a drill via URL (seeded generator), so two people can race the same sequence.</li>
+    <li>Distraction task during the recall delay.</li>
+    <li>Daily target reps / streak goals.</li>
+    <li>Audio mode: letters read aloud (for audio corner memo).</li>
+    <li>Share a drill via URL (seeded generator) so two people can race the same memo.</li>
+    <li>Partial memo drills: "memo just the first N letters", increasing over time.</li>
+    <li>Toggle colours off in Stickers mode once confident.</li>
   </ul>
 </main>
 
 <script>
-  // Render the Speffz net. Speffz: per face, letters run clockwise from top-left.
+  // Render the Speffz net. Per face, letters run clockwise from top-left.
   // Corners: TL,TR,BR,BL. Edges: top,right,bottom,left.
   const faces = { U: ["A","B","C","D"], L: ["E","F","G","H"], F: ["I","J","K","L"],
                   R: ["M","N","O","P"], B: ["Q","R","S","T"], D: ["U","V","W","X"] };
   const colors = { U: "var(--u)", L: "var(--l)", F: "var(--f)", R: "var(--r)", B: "var(--b)", D: "var(--d)" };
   const buffers = { corner: "A", edge: "B" };
-  // grid cell index (0-8) -> [kind, slot]
   const map = { 0:["c",0], 1:["e",0], 2:["c",1], 5:["e",1], 8:["c",2], 7:["e",2], 6:["c",3], 3:["e",3] };
   const layout = [null,"U",null,null, "L","F","R","B", null,"D",null,null];
   const net = document.getElementById("net");
