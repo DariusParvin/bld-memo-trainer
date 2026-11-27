@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLD Memo Trainer — Spec &amp; Roadmap</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
+    --card: #ffffff; --accent: #2f6fdb; --accent-soft: #e8f0fd;
+    --done: #2e8b57; --now: #2f6fdb; --later: #9a9aa0;
+    --u: #ffffff; --l: #ff8a1f; --f: #1fa34a; --r: #d62828; --b: #1f5fd6; --d: #ffd500;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151517; --fg: #ececef; --muted: #9a9aa3; --line: #2c2c31;
+            --card: #1d1d21; --accent: #6b9cff; --accent-soft: #1e2a44; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.3rem; margin: 3rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 1.5rem 0 .4rem; }
+  p, li { color: var(--fg); }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; }
+  .meta { font-size: .85rem; color: var(--muted); }
+  code, kbd { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace;
+              background: var(--accent-soft); padding: .08em .35em; border-radius: 4px; }
+  nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 12px 18px; margin: 1.5rem 0; font-size: .95rem; }
+  nav.toc ol { margin: .25rem 0; padding-left: 1.2rem; columns: 2; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  .callout { background: var(--accent-soft); border-left: 3px solid var(--accent);
+             padding: 10px 14px; border-radius: 6px; margin: 1rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  .scroll { overflow-x: auto; }
+
+  /* Roadmap */
+  .phase { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+           padding: 14px 18px; margin: 12px 0; position: relative; }
+  .phase h3 { margin: 0 0 .2rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .tag { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+         padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+  .tag.now { color: var(--now); } .tag.next { color: var(--done); } .tag.later { color: var(--later); }
+  .phase .value { color: var(--muted); margin: 0 0 .4rem; font-style: italic; }
+  .phase ul { margin: .3rem 0; padding-left: 1.2rem; }
+
+  /* Cube net */
+  .net { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; justify-content: start; margin: 1rem 0; }
+  .face { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 2px; }
+  .face.blank { visibility: hidden; }
+  .st { display: flex; align-items: center; justify-content: center; border-radius: 4px;
+        font: 600 13px ui-monospace, Menlo, monospace; color: #111; border: 1px solid rgba(0,0,0,.25); }
+  .st.center { font-weight: 800; opacity: .75; }
+  .st.buf { outline: 2px dashed #111; outline-offset: -4px; }
+  .legend { font-size: .85rem; color: var(--muted); }
+
+</style>
+</head>
+<body>
+<main>
+  <h1>BLD Memo Trainer</h1>
+  <p class="sub">A no‑backend web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann / M2), in isolation.</p>
+  <p class="meta">Status: draft v0.1 · Last updated 2026‑11‑27</p>
+
+  <nav class="toc">
+    <ol>
+      <li><a href="#problem">Problem &amp; goals</a></li>
+      <li><a href="#background">Background: lettering &amp; memo</a></li>
+      <li><a href="#principles">Principles</a></li>
+      <li><a href="#v1">v1 spec (first build)</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#tech">Tech approach</a></li>
+      <li><a href="#questions">Open questions</a></li>
+      <li><a href="#ideas">Idea parking lot</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="problem">1. Problem &amp; goals</h2>
+  <p>Practising BLD memo on a real cube is slow: scramble, memorise, solve (or at least trace), then check. Most of that loop isn't memory practice. This app strips the loop down to the part that's being trained.</p>
+  <ul>
+    <li><strong>Goal:</strong> many fast, focused memo reps per session, with honest feedback (accuracy + time).</li>
+    <li><strong>Goal:</strong> grow iteratively — every release is independently useful.</li>
+    <li><strong>Long‑term:</strong> an all‑in‑one BLD trainer: real scrambles → memo tracing → recall → execution drills → full timed solves.</li>
+    <li><strong>Non‑goals (for now):</strong> accounts, backend, sync, 3D rendering, big cubes.</li>
+  </ul>
+
+  <h2 id="background">2. Background: lettering &amp; memo</h2>
+  <p>Each sticker that isn't a centre gets a letter. The common scheme is <strong>Speffz</strong>: each face gets four letters, assigned clockwise starting top‑left. Corners and edges reuse the same 24 letters (A–X), so each face shows its letters twice — once on corners, once on edges.</p>
+
+  <div class="net" id="net" aria-label="Speffz lettering on an unfolded cube"></div>
+  <p class="legend">Uppercase = corner letters, lowercase = edge letters. Speffz on a white‑top, green‑front cube. Dashed outline = Old Pochmann buffers: corner <code>A</code> (UBL) and edge <code>B</code> (UR). The M2 edge buffer would be <code>U</code> (DF).</p>
+
+  <h3>What gets memorised</h3>
+  <ul>
+    <li>Starting from the buffer, follow where each piece needs to go; each target sticker is one letter. When a cycle closes before all pieces are solved, a <em>cycle break</em> starts a new one at an unsolved piece.</li>
+    <li>A typical 3×3 scramble gives roughly <strong>10–14 edge letters</strong> and <strong>6–9 corner letters</strong>.</li>
+    <li>Letters are usually grouped into <strong>pairs</strong> (e.g. <code>BK QF MW</code>) and turned into words/images (edges) or sounds (corners).</li>
+    <li>An odd number of edge targets means <strong>parity</strong>, which affects execution.</li>
+  </ul>
+
+  <h3>Piece ↔ letter structure (matters for realistic sequences)</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>Type</th><th>Pieces (stickers on the same piece)</th></tr>
+    <tr><td>Edges</td><td><code>A‑Q</code> <code>B‑M</code> <code>C‑I</code> <code>D‑E</code> <code>F‑L</code> <code>G‑X</code> <code>H‑R</code> <code>J‑P</code> <code>K‑U</code> <code>N‑T</code> <code>O‑V</code> <code>S‑W</code></td></tr>
+    <tr><td>Corners</td><td><code>A‑E‑R</code> <code>B‑N‑Q</code> <code>C‑J‑M</code> <code>D‑F‑I</code> <code>G‑L‑U</code> <code>H‑S‑X</code> <code>K‑P‑V</code> <code>O‑T‑W</code></td></tr>
+  </table>
+  </div>
+  <p>Consequences for realistic memo: buffer stickers never appear; the same piece can't appear twice in a row; a piece only reappears as part of a cycle break.</p>
+
+  <h2 id="principles">3. Principles</h2>
+  <ul>
+    <li><strong>Useful every step.</strong> Each phase ships something worth practising with.</li>
+    <li><strong>Zero friction.</strong> Open the page, press a key, drill. No sign‑up, works offline.</li>
+    <li><strong>Keyboard first,</strong> touch friendly second.</li>
+    <li><strong>Measure everything.</strong> Memo time, recall accuracy, per‑letter‑pair error rates — stored locally.</li>
+    <li><strong>Separate the engine from the UI.</strong> Sequence generation is a swappable module, so "random letters" can later become "letters from a real scramble" without touching the drill UI.</li>
+  </ul>
+
+  <h2 id="v1">4. v1 spec — Letter sequence drill</h2>
+  <div class="callout">The smallest thing that's genuinely useful: show a letter sequence, hide it, type it back, see how you did.</div>
+
+  <h3>Flow</h3>
+  <ol>
+    <li><strong>Setup</strong> — pick: edges / corners / both; sequence length (default edges 12, corners 8; or "random realistic range"); grouping (pairs on/off).</li>
+    <li><strong>Memo</strong> — sequence shown, timer running. Press <kbd>Space</kbd> when done (optional time limit).</li>
+    <li><strong>Recall</strong> — sequence hidden. Type the letters (case‑insensitive, spaces ignored). Optional delay or distraction before recall, to mimic the execution gap.</li>
+    <li><strong>Result</strong> — memo time, correct/incorrect per position, diff view (missing / swapped / wrong letter). <kbd>Enter</kbd> for next.</li>
+  </ol>
+
+  <h3>Generation rules (v1)</h3>
+  <ul>
+    <li>Alphabet A–X, excluding the buffer piece's letters (configurable buffer).</li>
+    <li>No two consecutive letters from the same piece.</li>
+    <li>Optional "pure random" mode that ignores the rules, for raw letter memory.</li>
+  </ul>
+
+  <h3>Stats (localStorage)</h3>
+  <ul>
+    <li>History of attempts: date, mode, length, memo time, accuracy.</li>
+    <li>Simple summary: last 5 / 12 / 50 averages; success rate (100% recall).</li>
+  </ul>
+
+  <h3>Out of scope for v1</h3>
+  <p>Real scrambles, cube images, letter‑pair image dictionary, execution algorithms, spaced repetition.</p>
+
+  <h2 id="roadmap">5. Roadmap</h2>
+  <p>Each phase is shippable on its own. Order is a proposal — we can reshuffle.</p>
+
+  <div class="phase">
+    <h3>v1 · Letter drill <span class="tag now">Now</span></h3>
+    <p class="value">Practise remembering letter strings quickly.</p>
+    <ul><li>Flow above; realistic‑ish generation rules; local stats.</li></ul>
+  </div>
+
+  <div class="phase">
+    <h3>v2 · Letter‑pair images <span class="tag next">Next</span></h3>
+    <p class="value">Most BLD memo is really letter‑pair → image recall; train that directly.</p>
+    <ul>
+      <li>Editable letter‑pair dictionary (e.g. <code>BK</code> → "book"), import/export JSON/CSV.</li>
+      <li>Flashcard drill: pair → image (and reverse), with spaced repetition and per‑pair difficulty.</li>
+      <li>Memo drill shows the image as a hint after the attempt for pairs you got wrong.</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>v3 · Real scrambles <span class="tag next">Next</span></h3>
+    <p class="value">Sequences match what a real solve would produce.</p>
+    <ul>
+      <li>Cube state model in JS + random‑state scramble generation (or random‑move to start).</li>
+      <li>Tracer: buffer → cycles → cycle breaks → letters, for Old Pochmann (and M2 edges).</li>
+      <li>Correct distributions of length, cycle breaks, flipped/twisted pieces, parity.</li>
+      <li>Show the scramble notation alongside the memo, so it's checkable on a real cube.</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>v4 · Visual tracing <span class="tag later">Later</span></h3>
+    <p class="value">Train the full memo skill: read the cube, not a pre‑digested string.</p>
+    <ul>
+      <li>Render the scrambled cube as a 2D net (later: 3D / two‑view like a real cube in hand).</li>
+      <li>User traces and types their memo; app checks against the computed one and pinpoints the first mistake.</li>
+      <li>Tracing‑only speed drills (e.g. "what's the next target from here?").</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>v5 · Execution drills <span class="tag later">Later</span></h3>
+    <p class="value">Bridge from letters to moves.</p>
+    <ul>
+      <li>Letter → setup moves + swap alg (T‑perm / Y‑perm / M2 specials) flashcards.</li>
+      <li>Parity and flipped/twisted piece handling.</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>v6 · Full BLD session <span class="tag later">Later</span></h3>
+    <p class="value">The real thing, with better feedback than a real cube gives.</p>
+    <ul>
+      <li>Timer with memo / execution split (spacebar or Stackmat‑style), DNF tracking, Ao5/Mo3.</li>
+      <li>Post‑solve: enter what went wrong, link back to the scramble's memo.</li>
+      <li>Possibly smart‑cube (Bluetooth) integration to detect execution errors.</li>
+    </ul>
+  </div>
+
+  <div class="phase">
+    <h3>Beyond <span class="tag later">Someday</span></h3>
+    <ul>
+      <li>3‑Style, other buffers, custom lettering schemes, floating buffers.</li>
+      <li>4×4 / 5×5 centres and wings, multi‑blind memo (many cubes, memory palaces).</li>
+      <li>PWA install + offline, export/backup of stats.</li>
+    </ul>
+  </div>
+
+  <h2 id="tech">6. Tech approach</h2>
+  <ul>
+    <li><strong>Plain HTML/CSS/JS</strong> with ES modules, no build step to start. Can add TypeScript + Vite later if the cube engine gets big.</li>
+    <li><strong>Hosting:</strong> GitHub Pages straight from the repo — free, no backend.</li>
+    <li><strong>Persistence:</strong> <code>localStorage</code> (IndexedDB if history grows); export/import JSON for backup.</li>
+    <li><strong>Structure:</strong>
+      <ul>
+        <li><code>src/generators/</code> — sequence sources (random letters → real scrambles)</li>
+        <li><code>src/drills/</code> — drill UIs (letter drill, pair flashcards, tracing)</li>
+        <li><code>src/cube/</code> — lettering schemes, cube model, tracer (from v3)</li>
+        <li><code>src/stats/</code> — history + summaries</li>
+      </ul>
+    </li>
+    <li><strong>Tests:</strong> Node's built‑in test runner for pure logic (generation rules, tracer) — no browser needed.</li>
+  </ul>
+
+  <h2 id="questions">7. Open questions</h2>
+  <ol>
+    <li>Lettering scheme: Speffz, or your own? (Should it be configurable from v1?)</li>
+    <li>Edges via Old Pochmann or M2? This decides the default edge buffer (UR vs DF).</li>
+    <li>How do you memo today — letter pairs → images, audio for corners, raw letters? Shapes v1 display and makes v2 more or less urgent.</li>
+    <li>Recall: type letters, or tap them on a letter grid / cube net?</li>
+    <li>Memo timing: free, fixed limit, or both?</li>
+    <li>Main device: laptop, phone, or both?</li>
+    <li>Should v3 (real scrambles) come before v2 (letter‑pair images)?</li>
+  </ol>
+
+  <h2 id="ideas">8. Idea parking lot</h2>
+  <ul>
+    <li>"Delay before recall" slider that simulates execution time (30–90s) with a distraction task.</li>
+    <li>Heatmap of which letter pairs you get wrong most.</li>
+    <li>Daily streak / target reps.</li>
+    <li>Audio mode: letters read aloud instead of shown (for audio corner memo).</li>
+    <li>Share a drill via URL (seeded generator), so two people can race the same sequence.</li>
+  </ul>
+</main>
+
+<script>
+  // Render the Speffz net. Speffz: per face, letters run clockwise from top-left.
+  // Corners: TL,TR,BR,BL. Edges: top,right,bottom,left.
+  const faces = { U: ["A","B","C","D"], L: ["E","F","G","H"], F: ["I","J","K","L"],
+                  R: ["M","N","O","P"], B: ["Q","R","S","T"], D: ["U","V","W","X"] };
+  const colors = { U: "var(--u)", L: "var(--l)", F: "var(--f)", R: "var(--r)", B: "var(--b)", D: "var(--d)" };
+  const buffers = { corner: "A", edge: "B" };
+  // grid cell index (0-8) -> [kind, slot]
+  const map = { 0:["c",0], 1:["e",0], 2:["c",1], 5:["e",1], 8:["c",2], 7:["e",2], 6:["c",3], 3:["e",3] };
+  const layout = [null,"U",null,null, "L","F","R","B", null,"D",null,null];
+  const net = document.getElementById("net");
+  for (const name of layout) {
+    const face = document.createElement("div");
+    face.className = "face" + (name ? "" : " blank");
+    for (let i = 0; i < 9; i++) {
+      const s = document.createElement("div");
+      s.className = "st";
+      if (name) {
+        s.style.background = colors[name];
+        if (i === 4) { s.textContent = name; s.classList.add("center"); }
+        else {
+          const [kind, slot] = map[i];
+          const letter = faces[name][slot];
+          s.textContent = kind === "c" ? letter : letter.toLowerCase();
+          if ((kind === "c" && letter === buffers.corner) || (kind === "e" && letter === buffers.edge)) s.classList.add("buf");
+          s.title = (kind === "c" ? "Corner " : "Edge ") + letter;
+        }
+      }
+      face.appendChild(s);
+    }
+    net.appendChild(face);
+  }
+</script>
+</body>
+</html>
