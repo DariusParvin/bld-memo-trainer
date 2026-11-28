@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLD Memo Trainer — Design Mockups</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --fg: #1d1d1f; --muted: #6b6b70; --line: #dedbd3; --card: #fff;
+    --u: #ffffff; --l: #ff8a1f; --f: #1fa34a; --r: #d62828; --b: #1f5fd6; --d: #ffd500;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  .page { max-width: 1420px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 1.7rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+  .intro { color: var(--muted); max-width: 680px; margin: 0 0 1rem; }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .jump a { text-decoration: none; color: var(--fg); background: var(--card); border: 1px solid var(--line);
+            padding: 6px 12px; border-radius: 99px; font-size: .9rem; }
+  section.version { margin-top: 48px; }
+  .vhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .vhead h2 { margin: 0; font-size: 1.35rem; }
+  .verdict { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 99px; }
+  .verdict.yes { background: #1f5fd6; color: #fff; } .verdict.later { background: #1d1d1f; color: #fff; } .verdict.no { background: #e4e1da; color: #6b6b70; }
+  .vhead .kicker { font: 600 .75rem ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .vnote { color: var(--muted); max-width: 760px; margin: .4rem 0 1rem; }
+  .row { display: flex; gap: 22px; overflow-x: auto; padding: 8px 4px 20px; scroll-snap-type: x mandatory; }
+  .shot { flex: 0 0 auto; scroll-snap-align: start; margin: 0; }
+  .shot figcaption { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  .pc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; max-width: 900px; }
+  .pc div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .9rem; }
+  .pc b { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+  .pc ul { margin: 0; padding-left: 1.1rem; }
+
+  /* Phone frame */
+  .phone { width: 300px; height: 620px; border-radius: 40px; border: 9px solid #111; background: #111;
+           overflow: hidden; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+  .screen { position: absolute; inset: 0; border-radius: 31px; overflow: hidden; display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px;
+           background: #111; border-radius: 99px; z-index: 5; }
+  .sb { height: 40px; flex: 0 0 auto; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* Shared bits */
+  .spacer { flex: 1; }
+  .kp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .kp span { display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 8px;
+             font: 600 15px ui-monospace, Menlo, monospace; }
+
+  /* ============ A · PAPER ============ */
+  .A .screen { background: #fbfaf7; color: #1d1d1f; padding: 0 20px 22px; }
+  .A .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b6b70; }
+  .A .brand { font-weight: 700; color: #1d1d1f; font-size: 15px; }
+  .A h3 { font-size: 22px; margin: 18px 0 14px; letter-spacing: -.01em; }
+  .A .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8a8a90; margin: 14px 0 6px; }
+  .A .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #eceae4; border-radius: 10px; padding: 3px; }
+  .A .seg span { text-align: center; padding: 7px 0; font-size: 13px; border-radius: 8px; color: #555; }
+  .A .seg .on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .A .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .A .chips span { border: 1px solid #dcd9d1; border-radius: 99px; padding: 5px 12px; font-size: 13px; }
+  .A .chips .on { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+  .A .tog { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ebe8e1; font-size: 14px; }
+  .A .sw { width: 38px; height: 22px; border-radius: 99px; background: #2f6fdb; position: relative; }
+  .A .sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .A .sw.off { background: #d3d0c8; } .A .sw.off::after { right: auto; left: 3px; }
+  .A .btn { background: #1d1d1f; color: #fff; text-align: center; padding: 15px; border-radius: 14px; font-weight: 600; }
+  .A .btn.ghost { background: transparent; color: #1d1d1f; border: 1px solid #d3d0c8; }
+  .A .timer { font: 600 44px ui-monospace, Menlo, monospace; text-align: center; margin: 10px 0 2px; letter-spacing: -.02em; }
+  .A .scr { font: 11px ui-monospace, Menlo, monospace; color: #8a8a90; text-align: center; line-height: 1.5; }
+  .A .pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+  .A .pairs span { font: 600 26px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: .08em; }
+  .A .pairs .par { color: #d62828; }
+  .A .slots { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 600 22px ui-monospace, Menlo, monospace; letter-spacing: .1em; margin-bottom: 8px; }
+  .A .slots .cur { border-bottom: 2px solid #2f6fdb; color: #c8c5bd; }
+  .A .slots .todo { color: #d3d0c8; }
+  .A .kp span { background: #fff; border: 1px solid #e4e1da; }
+  .A .kp .wide { font-family: inherit; font-size: 13px; }
+  .A .big { font: 700 56px -apple-system, sans-serif; letter-spacing: -.03em; text-align: center; margin-top: 10px; }
+  .A .sub { text-align: center; color: #6b6b70; font-size: 13px; }
+  .A .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin: 16px 0; }
+  .A .stats b { display: block; font: 600 18px ui-monospace, Menlo, monospace; }
+  .A .stats small { color: #8a8a90; font-size: 11px; }
+  .A .diff { font: 600 20px ui-monospace, Menlo, monospace; display: flex; flex-wrap: wrap; gap: 6px 12px; letter-spacing: .08em; }
+  .A .ok { color: #2e8b57; } .A .bad { color: #d62828; text-decoration: line-through; } .A .fix { color: #d62828; }
+
+  /* ============ B · STICKERS ============ */
+  .B .screen { background: #eef1f6; color: #121826; padding: 0 16px 18px; }
+  .B .top { display: flex; justify-content: space-between; align-items: center; }
+  .B .logo { display: grid; grid-template-columns: repeat(3, 7px); gap: 2px; }
+  .B .logo i { width: 7px; height: 7px; border-radius: 2px; }
+  .B .title { font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+  .B .pill { background: #fff; border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .B .card { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 2px 8px rgba(20,30,60,.06); margin-top: 12px; }
+  .B .card h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: #6b7385; }
+  .B .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .B .mode { border: 2px solid #e3e7ef; border-radius: 14px; padding: 10px; font-size: 13px; font-weight: 600; }
+  .B .mode small { display: block; font-weight: 400; color: #6b7385; font-size: 11px; }
+  .B .mode.on { border-color: #1f5fd6; background: #f0f5ff; }
+  .B .mini { display: grid; grid-template-columns: repeat(3, 9px); gap: 2px; margin-bottom: 6px; }
+  .B .mini i { width: 9px; height: 9px; border-radius: 2px; background: #d9dee8; }
+  .B .mini i.h { background: #1f5fd6; }
+  .B .go { background: #1f5fd6; color: #fff; text-align: center; padding: 15px; border-radius: 16px; font-weight: 700; font-size: 16px; box-shadow: 0 6px 14px rgba(31,95,214,.3); }
+  .B .stick { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 9px;
+              font: 800 19px -apple-system, sans-serif; border: 2px solid rgba(0,0,0,.18); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+  .B .stick.fU, .B .stick.fD { color: #222; text-shadow: none; }
+  .B .pairrow { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+  .B .pair { display: flex; gap: 3px; }
+  .B .timerbar { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .B .timerbar .t { font: 700 28px ui-monospace, Menlo, monospace; }
+  .B .scr { font: 11px ui-monospace, Menlo, monospace; color: #6b7385; }
+  .B .fU { background: var(--u); } .B .fL { background: var(--l); } .B .fF { background: var(--f); }
+  .B .fR { background: var(--r); } .B .fB { background: var(--b); } .B .fD { background: var(--d); }
+  .B .kp span { color: #fff; border: 1px solid rgba(0,0,0,.15); font-family: -apple-system, sans-serif; font-weight: 800; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+  .B .kp span.fU, .B .kp span.fD { color: #222; text-shadow: none; }
+  .B .kp { grid-template-columns: repeat(4, 1fr); }
+  .B .kp span { height: 30px; }
+  .B .typed { display: flex; flex-wrap: wrap; gap: 4px; min-height: 40px; }
+  .B .typed .stick { width: 30px; height: 30px; font-size: 15px; border-radius: 7px; }
+  .B .typed .empty { background: transparent; border: 2px dashed #c3c9d6; }
+  .B .net { display: grid; grid-template-columns: repeat(4, auto); gap: 3px; justify-content: center; }
+  .B .face { display: grid; grid-template-columns: repeat(3, 14px); gap: 1px; }
+  .B .face i { width: 14px; height: 14px; border-radius: 2px; background: #e3e7ef; }
+  .B .face i.c { background: #b9c1d1; }
+  .B .face i.hit { background: #d62828; } .B .face i.warm { background: #f4a6a6; }
+  .B .face.x { visibility: hidden; }
+  .B .score { display: flex; align-items: center; gap: 12px; }
+  .B .ring { width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(#1fa34a 0 86%, #e3e7ef 86% 100%);
+             display: flex; align-items: center; justify-content: center; }
+  .B .ring span { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+  .B .res .stick { width: 30px; height: 30px; font-size: 15px; border-radius: 7px; }
+  .B .res .wrong { outline: 3px solid #d62828; outline-offset: 1px; }
+
+  /* ============ C · NIGHT FOCUS ============ */
+  .C .screen { background: #0c0d10; color: #e9e9ee; padding: 0 20px 22px; }
+  .C .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8a8b95; }
+  .C .dot { width: 8px; height: 8px; border-radius: 50%; background: #39d98a; display: inline-block; margin-right: 6px; }
+  .C .hero { font: 700 60px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: -.03em; margin-top: 30px; }
+  .C .hero small { display: block; font: 500 12px -apple-system, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a8b95; margin-top: 4px; }
+  .C .opt { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1e2027; font-size: 14px; }
+  .C .opt span:last-child { color: #39d98a; font-weight: 600; }
+  .C .hold { margin: 0 auto; width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2a2d36; display: flex;
+             align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #8a8b95; }
+  .C .hold b { display: block; color: #e9e9ee; font-size: 18px; }
+  .C .focus { text-align: center; margin-top: 24px; }
+  .C .focus .pairbig { font: 700 84px ui-monospace, Menlo, monospace; letter-spacing: .06em; line-height: 1; }
+  .C .focus .ctx { font: 500 22px ui-monospace, Menlo, monospace; color: #44475a; letter-spacing: .1em; margin-top: 14px; }
+  .C .focus .ctx b { color: #8a8b95; }
+  .C .prog { display: flex; gap: 5px; justify-content: center; margin-top: 18px; }
+  .C .prog i { width: 22px; height: 4px; border-radius: 4px; background: #2a2d36; }
+  .C .prog i.on { background: #39d98a; } .C .prog i.cur { background: #e9e9ee; }
+  .C .swipe { text-align: center; font-size: 12px; color: #5d606d; margin-top: 10px; }
+  .C .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .C .ctl span { text-align: center; padding: 14px; border-radius: 14px; background: #1a1c22; font-weight: 600; font-size: 14px; }
+  .C .ctl .pri { background: #39d98a; color: #06200f; }
+  .C .rtimer { font: 600 15px ui-monospace, Menlo, monospace; color: #8a8b95; text-align: center; }
+  .C .entered { font: 700 30px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-align: center; margin: 20px 0 6px; }
+  .C .entered .cur { color: #39d98a; border-bottom: 3px solid #39d98a; }
+  .C .entered .done { color: #5d606d; font-size: 18px; display: block; margin-bottom: 8px; letter-spacing: .1em; }
+  .C .kp span { background: #1a1c22; color: #e9e9ee; height: 42px; }
+  .C .kp .act { background: #2a2d36; font-family: -apple-system, sans-serif; font-size: 12px; }
+  .C .bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; margin: 8px 0 4px; }
+  .C .bars i { flex: 1; background: #39d98a; border-radius: 3px 3px 0 0; opacity: .85; }
+  .C .bars i.bad { background: #ff5d5d; }
+  .C .barlbl { display: flex; justify-content: space-between; font-size: 10px; color: #5d606d; }
+  .C .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .C .kv div { background: #15171c; border-radius: 12px; padding: 10px 12px; }
+  .C .kv small { color: #8a8b95; font-size: 11px; display: block; }
+  .C .kv b { font: 600 20px ui-monospace, Menlo, monospace; }
+  .C .miss { font: 600 16px ui-monospace, Menlo, monospace; margin-top: 14px; color: #8a8b95; }
+  .C .miss em { color: #ff5d5d; font-style: normal; } .C .miss strong { color: #39d98a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Design mockups</h1>
+  <p class="intro">Three visual directions for the v1 memo drill, each shown across the four core screens: <strong>Setup → Memo → Recall → Result</strong>. Phone‑first (rows scroll sideways on narrow screens). Same sample data throughout: edges <code>AL JF WT CX NP H</code> (11 → parity), corners <code>DK SG PW</code>. Mix and match freely — e.g. B's keypad with A's layout.</p>
+  <p class="intro"><strong>Decision (2026‑11‑27):</strong> B is the v1 default style. C inspires the later expert mode (3D cube) and per‑pair timing. A is not pursued.</p>
+  <div class="jump"><a href="#A">A · Paper</a><a href="#B">B · Stickers</a><a href="#C">C · Night Focus</a><a href="#common">Shared ideas</a></div>
+
+  <!-- ===================== A ===================== -->
+  <section class="version A" id="A">
+    <div class="vhead"><span class="kicker">Version A</span><h2>Paper — calm &amp; minimal</h2><span class="verdict no">Not chosen</span></div>
+    <p class="vnote">Typography does the work. Monospace letters, lots of whitespace, one accent colour. Feels like a focused study tool; ages well; easiest to build.</p>
+    <div class="row">
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span class="brand">BLD Memo</span><span>Stats ›</span></div>
+        <h3>New drill</h3>
+        <div class="label">Pieces</div>
+        <div class="seg"><span class="on">Both</span><span>Edges</span><span>Corners</span></div>
+        <div class="label">Scramble</div>
+        <div class="chips"><span class="on">Full cube</span><span>U layer</span><span>E slice</span><span>D layer</span></div>
+        <div class="label">Options</div>
+        <div class="tog"><span>Group into pairs</span><i class="sw"></i></div>
+        <div class="tog"><span>Show scramble</span><i class="sw"></i></div>
+        <div class="tog"><span>Delay before recall</span><i class="sw off"></i></div>
+        <div class="spacer"></div>
+        <div class="btn">Start drill</div>
+      </div></div><figcaption>Setup</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>✕</span><span>Memo</span><span>12 / 50</span></div>
+        <div class="timer">0:14.2</div>
+        <div class="scr">D2 F' U2 L2 B R2 U' F2 R' D L2<br>B' U2 R F2 D' B2 L' U R2</div>
+        <div class="label">Edges · 11 · parity</div>
+        <div class="pairs"><span>AL</span><span>JF</span><span>WT</span><span>CX</span><span>NP</span><span class="par">H</span></div>
+        <div class="label">Corners · 6</div>
+        <div class="pairs"><span>DK</span><span>SG</span><span>PW</span></div>
+        <div class="spacer"></div>
+        <div class="btn">Done — recall</div>
+      </div></div><figcaption>Memo</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>✕</span><span>Recall</span><span>0:41</span></div>
+        <div class="label">Edges</div>
+        <div class="slots"><span>AL</span><span>JF</span><span>W<span class="cur">_</span></span><span class="todo">__</span><span class="todo">__</span><span class="todo">_</span></div>
+        <div class="label">Corners</div>
+        <div class="slots"><span class="todo">__</span><span class="todo">__</span><span class="todo">__</span></div>
+        <div class="spacer"></div>
+        <div class="kp kp-plain"></div>
+        <div class="kp" style="margin-top:5px; grid-template-columns: 1fr 1fr;"><span class="wide">⌫ Delete</span><span class="wide">Submit</span></div>
+      </div></div><figcaption>Recall — plain A–X keypad</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>✕</span><span>Result</span><span></span></div>
+        <div class="big">15/17</div>
+        <div class="sub">2 mistakes · both in edges</div>
+        <div class="stats"><div><b>0:22.8</b><small>memo</small></div><div><b>0:31.0</b><small>recall</small></div><div><b>88%</b><small>ao12 acc.</small></div></div>
+        <div class="label">Edges</div>
+        <div class="diff"><span class="ok">AL</span><span class="ok">JF</span><span class="ok">WT</span><span><span class="ok">C</span><span class="bad">N</span><span class="fix">X</span></span><span><span class="bad">X</span><span class="fix">N</span><span class="ok">P</span></span><span class="ok">H</span></div>
+        <div class="label">Corners</div>
+        <div class="diff"><span class="ok">DK</span><span class="ok">SG</span><span class="ok">PW</span></div>
+        <div class="spacer"></div>
+        <div class="btn">Next drill</div>
+        <div class="btn ghost" style="margin-top:8px">Show on cube</div>
+      </div></div><figcaption>Result — inline diff</figcaption></figure>
+    </div>
+    <div class="pc">
+      <div><b>Good</b><ul><li>Fast to read, zero clutter</li><li>Pairs-in-a-grid matches how you chunk memo</li><li>Simple to build &amp; theme</li></ul></div>
+      <div><b>Weaker</b><ul><li>Plain; little cube "feel"</li><li>Keypad gives no hint where letters live</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="version B" id="B">
+    <div class="vhead"><span class="kicker">Version B</span><h2>Stickers — the cube is the UI</h2><span class="verdict yes">v1 default</span></div>
+    <p class="vnote">Every letter is drawn as a sticker in its face's colour (A–D white, E–H orange, I–L green, M–P red, Q–T blue, U–X yellow). Keypad is arranged by face, so typing reinforces the lettering scheme. Result shows mistakes on a cube net — the seed of the heatmap.</p>
+    <div class="row">
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><div style="display:flex;gap:8px;align-items:center"><div class="logo"><i class="fU"></i><i class="fF"></i><i class="fR"></i><i class="fB"></i><i class="fU"></i><i class="fL"></i><i class="fD"></i><i class="fR"></i><i class="fF"></i></div><span class="title">BLD Memo</span></div><span class="pill">🔥 6 days</span></div>
+        <div class="card"><h4>What to scramble</h4>
+          <div class="modes">
+            <div class="mode on"><div class="mini"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></div>Full cube<small>edges + corners</small></div>
+            <div class="mode"><div class="mini"><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>Top layer<small>U pieces only</small></div>
+            <div class="mode"><div class="mini"><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i></div>Edges only<small>~11 letters</small></div>
+            <div class="mode"><div class="mini"><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i></div>Corners only<small>~7 letters</small></div>
+          </div>
+        </div>
+        <div class="card"><h4>Today</h4><div style="display:flex;justify-content:space-between;font-size:13px"><span><b>14</b> drills</span><span><b>91%</b> accuracy</span><span><b>24.1s</b> avg memo</span></div></div>
+        <div class="spacer"></div>
+        <div class="go">Start</div>
+      </div></div><figcaption>Setup — mode cards</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t">0:14.2</span><span class="pill">Scramble</span></div>
+        <div class="card"><h4>Edges · 11 · parity</h4>
+          <div class="pairrow">
+            <div class="pair"><i class="stick">A</i><i class="stick">L</i></div><div class="pair"><i class="stick">J</i><i class="stick">F</i></div>
+            <div class="pair"><i class="stick">W</i><i class="stick">T</i></div><div class="pair"><i class="stick">C</i><i class="stick">X</i></div>
+            <div class="pair"><i class="stick">N</i><i class="stick">P</i></div><div class="pair"><i class="stick">H</i></div>
+          </div>
+        </div>
+        <div class="card"><h4>Corners · 6</h4>
+          <div class="pairrow">
+            <div class="pair"><i class="stick">D</i><i class="stick">K</i></div><div class="pair"><i class="stick">S</i><i class="stick">G</i></div><div class="pair"><i class="stick">P</i><i class="stick">W</i></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="go">I've got it</div>
+      </div></div><figcaption>Memo — coloured stickers</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px;color:#6b7385">Recall</span><span class="pill">⌫</span></div>
+        <div class="card"><h4>Edges</h4>
+          <div class="typed"><i class="stick">A</i><i class="stick">L</i><i class="stick">J</i><i class="stick">F</i><i class="stick">W</i><i class="stick empty"></i></div>
+        </div>
+        <div class="card"><h4>Corners</h4><div class="typed"><i class="stick empty"></i></div></div>
+        <div class="spacer"></div>
+        <div class="kp kp-face" style="grid-template-columns: repeat(4,1fr)"></div>
+        <div class="go" style="margin-top:8px;padding:12px">Check</div>
+      </div></div><figcaption>Recall — keypad by face</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill">Share</span></div>
+        <div class="card"><div class="score"><div class="ring"><span>15/17</span></div><div style="font-size:13px"><b style="font-size:16px">2 swaps</b><br>Memo 22.8s · Recall 31.0s<br><span style="color:#1fa34a">PB accuracy streak: 4</span></div></div></div>
+        <div class="card res"><h4>Your recall</h4>
+          <div class="pairrow">
+            <div class="pair"><i class="stick">A</i><i class="stick">L</i></div><div class="pair"><i class="stick">J</i><i class="stick">F</i></div><div class="pair"><i class="stick">W</i><i class="stick">T</i></div>
+            <div class="pair"><i class="stick">C</i><i class="stick wrong">N</i></div><div class="pair"><i class="stick wrong">X</i><i class="stick">P</i></div><div class="pair"><i class="stick">H</i></div>
+          </div>
+        </div>
+        <div class="card"><h4>Where it went wrong</h4><div class="net" id="netB"></div></div>
+        <div class="spacer"></div>
+        <div class="go">Next</div>
+      </div></div><figcaption>Result — mistakes on the cube</figcaption></figure>
+    </div>
+    <div class="pc">
+      <div><b>Good</b><ul><li>Colours give a "where is it" cue, like real memo</li><li>Keypad doubles as lettering-scheme practice</li><li>Natural home for the heatmap</li></ul></div>
+      <div><b>Weaker</b><ul><li>Busier; colour could become a crutch (toggle it off?)</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="version C" id="C">
+    <div class="vhead"><span class="kicker">Version C</span><h2>Night Focus — one pair at a time</h2><span class="verdict later">Inspires expert mode</span></div>
+    <p class="vnote">Dark, competition‑timer feel. Memo shows <em>one pair large</em> with neighbours dimmed; tap/swipe to advance, which mirrors building a story pair‑by‑pair and records time per pair. Result puts timing and per‑position accuracy first.</p>
+    <div class="row">
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span><i class="dot"></i>Ready</span><span>Session 3 · 12 solves</span></div>
+        <div class="hero">22.4<small>ao5 memo</small></div>
+        <div style="margin-top:24px">
+          <div class="opt"><span>Pieces</span><span>Edges + corners</span></div>
+          <div class="opt"><span>Scramble</span><span>Full cube</span></div>
+          <div class="opt"><span>Display</span><span>One pair</span></div>
+          <div class="opt"><span>Recall delay</span><span>30 s</span></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="hold"><div><b>Tap</b>to start</div></div>
+      </div></div><figcaption>Setup — timer home</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>Edges · 3 of 6</span><span class="mono" style="color:#e9e9ee">0:09.6</span></div>
+        <div class="focus">
+          <div class="ctx"><b>JF</b></div>
+          <div class="pairbig" style="margin-top:14px">WT</div>
+          <div class="ctx">CX</div>
+        </div>
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i style="margin-left:8px"></i><i></i><i></i></div>
+        <div class="swipe">swipe up for next · down to go back</div>
+        <div class="spacer"></div>
+        <div class="ctl"><span>Show all</span><span class="pri">Next pair</span></div>
+      </div></div><figcaption>Memo — focus mode</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>Recall · edges</span><span class="mono">delay done</span></div>
+        <div class="entered"><span class="done">AL JF</span>W<span class="cur">_</span></div>
+        <div class="rtimer">pair 3 of 6</div>
+        <div class="spacer"></div>
+        <div class="kp kp-plain"></div>
+        <div class="kp" style="margin-top:5px;grid-template-columns:1fr 1fr 1fr"><span class="act">⌫</span><span class="act">Skip pair</span><span class="act" style="background:#39d98a;color:#06200f">Done</span></div>
+      </div></div><figcaption>Recall — pair by pair</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="top"><span>Result</span><span>✕</span></div>
+        <div class="hero" style="margin-top:14px;font-size:46px">22.8<small>memo · 15/17 correct</small></div>
+        <div class="kv"><div><small>Recall</small><b>31.0</b></div><div><small>Slowest pair</small><b>CX 6.1s</b></div></div>
+        <div style="margin-top:16px;font-size:11px;color:#8a8b95;text-transform:uppercase;letter-spacing:.1em">Time per pair · red = wrong</div>
+        <div class="bars"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i class="bad" style="height:95%"></i><i class="bad" style="height:60%"></i><i style="height:20%"></i><i style="height:35%;margin-left:8px"></i><i style="height:28%"></i><i style="height:40%"></i></div>
+        <div class="barlbl"><span>AL</span><span>JF</span><span>WT</span><span>CX</span><span>NP</span><span>H</span><span>DK</span><span>SG</span><span>PW</span></div>
+        <div class="miss">You typed <em>CN XP</em> → was <strong>CX NP</strong></div>
+        <div class="spacer"></div>
+        <div class="ctl"><span>Stats</span><span class="pri">Next</span></div>
+      </div></div><figcaption>Result — timing first</figcaption></figure>
+    </div>
+    <div class="pc">
+      <div><b>Good</b><ul><li>Per‑pair timing = richer data for the heatmap</li><li>Big type, one thing at a time — great on a phone</li><li>Dark mode friendly for night practice</li></ul></div>
+      <div><b>Weaker</b><ul><li>Unlike real memo, where you see everything at once ("Show all" toggle helps)</li><li>Dark‑only feel; needs a light variant</li></ul></div>
+    </div>
+  </section>
+
+  <section class="version" id="common">
+    <div class="vhead"><span class="kicker">Across all versions</span><h2>Shared ideas to decide on</h2></div>
+    <div class="pc" style="margin-top:12px">
+      <div><b>Input</b><ul><li>Custom A–X keypad (24 keys = 6 faces × 4) instead of the phone keyboard — no autocorrect, fixed layout</li><li>Hardware keyboard always works on desktop</li></ul></div>
+      <div><b>Phone details</b><ul><li>Keep screen awake during memo</li><li>Light haptic per keypress</li><li>Thumb‑zone: primary button always bottom</li><li>Installable as an app (PWA), works offline</li></ul></div>
+      <div><b>Desktop</b><ul><li>Same layout centred, max ~480px wide</li><li><kbd>Space</kbd> = done, <kbd>Enter</kbd> = next</li></ul></div>
+      <div><b>Mix &amp; match</b><ul><li>A's layout + B's face keypad + C's per‑pair timing?</li><li>Theme: light / dark / system</li></ul></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const face = l => "ULFRBD"["ABCDEFGHIJKLMNOPQRSTUVWX".indexOf(l) >> 2];
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWX".split("");
+  // Colour stickers in version B
+  document.querySelectorAll(".B .stick").forEach(el => { const t = el.textContent.trim(); if (t) el.classList.add("f" + face(t)); });
+  // Keypads
+  document.querySelectorAll(".kp-plain").forEach(kp => kp.innerHTML = letters.map(l => `<span>${l}</span>`).join(""));
+  document.querySelectorAll(".kp-face").forEach(kp => kp.innerHTML = letters.map(l => `<span class="f${face(l)}">${l}</span>`).join(""));
+  // Mistake net for B: highlight edge C (UF) & N/X positions as wrong, a few warm
+  const net = document.getElementById("netB");
+  const layout = [null,"U",null,null,"L","F","R","B",null,"D",null,null];
+  // edge cell index per slot: top=1,right=5,bottom=7,left=3
+  const edgeCell = [1,5,7,3];
+  const hot = { R: [edgeCell[1]], D: [edgeCell[3]] };   // N (R right edge), X (D left edge)
+  const warm = { F: [edgeCell[0]], U: [edgeCell[2]] };  // C / I neighbours
+  layout.forEach(f => {
+    const el = document.createElement("div"); el.className = "face" + (f ? "" : " x");
+    for (let i = 0; i < 9; i++) {
+      const s = document.createElement("i");
+      if (f && i === 4) s.className = "c";
+      if (f && hot[f]?.includes(i)) s.className = "hit";
+      if (f && warm[f]?.includes(i)) s.className = "warm";
+      el.appendChild(s);
+    }
+    net.appendChild(el);
+  });
+</script>
+</body>
+</html>

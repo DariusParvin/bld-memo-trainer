@@ -54,6 +54,8 @@
         font: 600 13px ui-monospace, Menlo, monospace; color: #111; border: 1px solid rgba(0,0,0,.25); }
   .st.center { font-weight: 800; opacity: .75; }
   .st.buf { outline: 2px dashed #111; outline-offset: -4px; }
+  .mockframe { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #f4f2ee; }
+  .mockframe iframe { display: block; width: 100%; height: 900px; border: 0; }
   .legend { font-size: .85rem; color: var(--muted); }
   .must { color: var(--done); font-weight: 600; } .should { color: var(--accent); font-weight: 600; } .could { color: var(--later); font-weight: 600; }
 </style>
@@ -74,6 +76,7 @@
       <li><a href="#v1">v1 functional spec</a></li>
       <li><a href="#engine">v1 engine spec</a></li>
       <li><a href="#ui">v1 UI spec</a></li>
+      <li><a href="#mockups">Mockups</a></li>
       <li><a href="#tech">Tech &amp; structure</a></li>
       <li><a href="#tests">Testing &amp; acceptance</a></li>
       <li><a href="#plan">Implementation plan</a></li>
@@ -275,6 +278,10 @@ localStorage["bld.attempts.v1"] = [ {
     <li><strong>Phone touches:</strong> Screen Wake Lock during memo (feature‑detect), <code>navigator.vibrate(10)</code> on keypress where supported, no zoom on double‑tap for the keypad.</li>
     <li><strong>Theme:</strong> light only in v1.</li>
   </ul>
+
+  <h3 id="mockups">Mockups</h3>
+  <p>Embedded below from <a href="mockups.html"><code>docs/mockups.html</code></a> (open it directly for full width). <strong>Version B is the v1 reference</strong>; C informs the later expert mode; A is not pursued. Rows scroll sideways.</p>
+  <div class="mockframe"><iframe src="mockups.html#B" title="Design mockups" loading="lazy"></iframe></div>
 
   <!-- ============================================================ -->
   <h2 id="tech">9. Tech &amp; structure</h2>
