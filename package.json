@@ -1,0 +1,13 @@
+{
+  "name": "bld-memo-trainer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "No-backend BLD memo trainer (Old Pochmann, Speffz)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
