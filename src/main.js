@@ -1,0 +1,114 @@
+// App bootstrap: wires the session (pure logic), storage, scrambler and screens together.
+import { createSession } from "./drill/session.js";
+import { createStore } from "./stats/store.js";
+import { createScrambler } from "./scramble/scrambler.js";
+import { renderHome } from "./ui/screens/home.js";
+import { renderMemo } from "./ui/screens/memo.js";
+import { renderRecall } from "./ui/screens/recall.js";
+import { renderResult } from "./ui/screens/result.js";
+
+const SCREENS = {
+  home: renderHome,
+  memo: renderMemo,
+  recall: renderRecall,
+  result: renderResult,
+};
+
+const store = createStore();
+const scrambler = createScrambler();
+const now = () => performance.now();
+
+let current = null;       // { el, tick?, onKey?, onScramble?, destroy? }
+let view = null;          // screen name currently shown
+const appEl = document.getElementById("app");
+
+// ---- scramble: computed in the background for every drill; the memo never waits on it ----
+function attachScramble(drill) {
+  scrambler.scramble(drill.state).then(
+    (scr) => { drill.scramble = scr; drill.scrambleStatus = "ready"; },
+    (err) => { console.warn("scramble unavailable:", err?.message ?? err); drill.scrambleStatus = "unavailable"; },
+  ).then(() => {
+    if (drill.attemptId && drill.scrambleStatus === "ready") store.updateAttempt(drill.attemptId, { scramble: drill.scramble });
+    if (session.state.drill === drill) current?.onScramble?.();
+  });
+}
+
+const session = createSession({
+  settings: store.loadSettings(),
+  clock: now,
+  onDrillGenerated: attachScramble,
+});
+
+// ---- wake lock during memo (feature-detected) ----
+let wakeLock = null;
+async function holdWakeLock(on) {
+  try {
+    if (on && !wakeLock && "wakeLock" in navigator && document.visibilityState === "visible") {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      const w = wakeLock; wakeLock = null; await w.release();
+    }
+  } catch { wakeLock = null; /* denied or unsupported: ignore */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && session.phase === "memo") holdWakeLock(true);
+});
+
+// ---- rendering ----
+function show(name) {
+  current?.destroy?.();
+  view = name;
+  current = SCREENS[name](app);
+  appEl.replaceChildren(current.el);
+  appEl.dataset.view = name;
+  window.scrollTo(0, 0);
+  holdWakeLock(name === "memo");
+}
+const sync = () => show(session.phase);
+
+const app = {
+  session, store,
+  go: (name) => show(name),
+  changeSettings(patch) {
+    session.setSettings(patch);
+    store.saveSettings(session.settings);
+    show(view);
+  },
+  start() { session.start(); sync(); },
+  next() { session.next(); sync(); },
+  endMemo() { session.endMemo(); sync(); },
+  skipDelay() { session.skipDelay(); sync(); },
+  check() {
+    const attempt = session.check();
+    if (!attempt) return;
+    store.addAttempt(attempt);
+    if (session.state.drill.scrambleStatus === "pending") session.state.drill.attemptId = attempt.id;
+    sync();
+  },
+  home() { session.home(); show("home"); },
+};
+
+// ---- clock: time limit / delay expiry and on-screen timers ----
+function frame() {
+  if (session.tick()) sync();
+  else current?.tick?.();
+  requestAnimationFrame(frame);
+}
+
+// ---- keyboard ----
+document.addEventListener("keydown", (e) => {
+  if (e.repeat && e.key !== "Backspace") return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (view !== "home") app.home();
+    return;
+  }
+  if (current?.onKey?.(e)) e.preventDefault();
+});
+
+// ---- boot ----
+scrambler.warmUp().catch(() => {});
+session.prepare(); // first drill + its scramble start computing before Start is tapped
+sync();
+requestAnimationFrame(frame);
