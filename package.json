@@ -5,9 +5,12 @@
   "description": "No-backend BLD memo trainer (Old Pochmann, Speffz)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "node --test"
+  },
+  "devDependencies": {
+    "cubing": "0.66.1"
   }
 }

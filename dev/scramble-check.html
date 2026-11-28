@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scramble check</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 16px; }
+  .ok { color: #1a7f37; } .bad { color: #c62828; }
+</style>
+</head>
+<body>
+<h1>Scramble check (cubing.js from CDN, in the browser)</h1>
+<p>Generates seeded states per scope, gets a scramble from <code>src/scramble/scrambler.js</code>
+(default CDN loader), and re-applies it with our own move engine. Serve the repo root
+(<code>python3 -m http.server</code>) and open <code>/dev/scramble-check.html</code>.</p>
+<pre id="log">running…</pre>
+<p id="summary">pending</p>
+<script type="module">
+  import { createScrambler, cubingCdnUrl } from "../src/scramble/scrambler.js";
+  import { generateState, mulberry32, SCOPES } from "../src/cube/generate.js";
+  import { trace } from "../src/cube/trace.js";
+  import { toFacelets, fromFacelets } from "../src/cube/state.js";
+  import { faceletsFromScramble } from "../src/cube/moves.js";
+
+  const log = document.getElementById("log");
+  const summary = document.getElementById("summary");
+  const lines = [`cdn: ${cubingCdnUrl("search")}`];
+  const out = (s) => { lines.push(s); log.textContent = lines.join("\n"); };
+  const N = Number(new URLSearchParams(location.search).get("n") ?? 25);
+  let pass = 0, fail = 0;
+  try {
+    const scrambler = createScrambler();
+    let t = performance.now();
+    await scrambler.warmUp();
+    out(`warm-up (load cubing.js + worker): ${Math.round(performance.now() - t)} ms`);
+    for (const scope of SCOPES) {
+      const rng = mulberry32(700 + SCOPES.indexOf(scope));
+      const states = Array.from({ length: N }, () => generateState(scope, rng));
+      states.forEach((s) => scrambler.prefetch(s));   // exercise prefetch
+      t = performance.now();
+      for (const s of states) {
+        const scr = await scrambler.scramble(s);
+        const ok = JSON.stringify(fromFacelets(faceletsFromScramble(scr))) === JSON.stringify(s);
+        ok ? pass++ : fail++;
+        if (!ok || s === states[0]) {
+          const m = trace(toFacelets(s));
+          out(`${ok ? "OK " : "BAD"} [${scope}] ${scr}  ->  ${m.edges.join("")} / ${m.corners.join("")}`);
+        }
+      }
+      out(`[${scope}] ${N} scrambles, avg ${Math.round((performance.now() - t) / N)} ms each`);
+    }
+  } catch (e) {
+    fail++;
+    out("ERROR " + (e && e.stack || e));
+  }
+  summary.textContent = `RESULT pass=${pass} fail=${fail}`;
+  summary.className = fail ? "bad" : "ok";
+  document.title = summary.textContent;
+</script>
+</body>
+</html>

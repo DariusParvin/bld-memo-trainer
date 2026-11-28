@@ -247,9 +247,11 @@
 
   <h3>Scramble notation</h3>
   <ul>
-    <li>Use <strong>cubing.js</strong> (loaded as an ES module from its CDN) to solve the generated state, then invert the solution → scramble. Candidate API: <code>experimentalSolve3x3x3IgnoringCenters(pattern)</code> from <code>cubing/search</code>, building a <code>KPattern</code> from our piece state. Confirm the exact API and CDN URL in a spike; fallback: the <code>cubejs</code> Kociemba solver.</li>
+    <li>Use <strong>cubing.js</strong> (loaded as an ES module from its CDN) to solve the generated state, then invert the solution → scramble. <strong>Confirmed in the M2 spike (2026‑11‑28):</strong> <code>cube3x3x3.kpuzzle()</code> from <code>cubing/puzzles</code>, <code>new KPattern(kpuzzle, data)</code> from <code>cubing/kpuzzle</code>, <code>experimentalSolve3x3x3IgnoringCenters(pattern)</code> from <code>cubing/search</code> (solves in a module worker; returns face turns only). Browser CDN: <code>https://cdn.cubing.net/v0/js/cubing/{puzzles,kpuzzle,search}</code> — the official browser build. The raw npm build on jsDelivr does not load in browsers (bare import specifiers), and esm.sh / jsDelivr <code>+esm</code> break the search worker. Fallback if cubing.js ever breaks: the <code>cubejs</code> Kociemba solver.</li>
+    <li>KPattern conventions (verified against cubing.js for random move sequences): orbit slot order EDGES <code>UF UR UB UL DF DR DB DL FR FL BR BL</code>, CORNERS <code>UFR URB UBL ULF DRF DFL DLB DBR</code>; <code>pieces[slot]</code> = piece in the slot; <code>orientation[slot]</code> = index, in the piece's name order, of the piece sticker lying on the slot's first‑named face.</li>
+    <li><code>cdn.cubing.net/v0</code> floats within v0 (cannot be pinned). Guard: every scramble is re‑applied with our own move engine before use and rejected if it doesn't reproduce the state (the drill then shows no scramble). Node tests pin <code>cubing@0.66.1</code> as a devDependency.</li>
     <li>Do <strong>not</strong> use the <code>333bf</code> event scrambler: its scrambles include random whole‑cube orientation (wide moves), which breaks the fixed white‑top/green‑front lettering.</li>
-    <li>Scrambles use only face turns. Verify in tests (Node, if cubing.js runs there; otherwise a dev page) that applying the scramble to a solved cube yields the generated state.</li>
+    <li>Scrambles use only face turns. cubing.js runs under Node (worker threads), so <code>test/scramble.test.js</code> verifies that applying the scramble to a solved cube yields the generated state for every scope; <code>dev/scramble-check.html</code> (run headless with <code>node dev/run-headless.mjs &lt;url&gt;</code>) checks the same against the CDN build in a real browser.</li>
     <li>Performance: generation of the memo is instant and local; scramble solving runs async (worker) and is pre‑computed for the <em>next</em> drill. If not ready yet, the memo still shows and the scramble fills in when available.</li>
   </ul>
 
@@ -288,7 +290,7 @@ localStorage["bld.attempts.v1"] = [ {
   <ul>
     <li>Plain HTML/CSS/JS, ES modules, <strong>no build step</strong>. <code>index.html</code> at repo root (GitHub Pages serves it).</li>
     <li>Dev: any static server, e.g. <code>python3 -m http.server</code> (ES modules don't load from <code>file://</code>).</li>
-    <li>Tests: Node's built‑in runner (<code>node --test</code>). Minimal <code>package.json</code> with <code>"type": "module"</code> and a <code>test</code> script; no runtime dependencies installed via npm.</li>
+    <li>Tests: Node's built‑in runner (<code>node --test</code>, Node ≥ 22: cubing.js workers need <code>process.getBuiltinModule</code>). Minimal <code>package.json</code> with <code>"type": "module"</code> and a <code>test</code> script; no runtime dependencies installed via npm. The only npm package is the <code>cubing</code> devDependency used by the scramble tests (skipped if not installed).</li>
     <li>Only external runtime dependency: cubing.js from CDN, isolated behind <code>src/scramble/</code> so it can be swapped.</li>
   </ul>
 <pre><code>index.html
@@ -412,6 +414,7 @@ test/
   <h3>Decision log</h3>
   <ul>
     <li>2026‑11‑27 — Speffz, Old Pochmann (UR / UBL), realistic generation, scramble notation via cubing.js, layer scope in v1, style B default, phone first.</li>
+    <li>2026‑11‑28 — M2 spike: cubing.js confirmed (<code>experimentalSolve3x3x3IgnoringCenters</code> + <code>KPattern</code>), loaded from <code>cdn.cubing.net/v0</code> (raw jsDelivr npm build, jsDelivr <code>+esm</code> and esm.sh don't work in the browser); runs in Node too, so scramble verification is a real test (<code>cubing@0.66.1</code> devDependency). Every scramble is re‑verified with our move engine at runtime because the CDN version floats. cubejs fallback not needed.</li>
   </ul>
 
   <!-- ============================================================ -->
