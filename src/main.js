@@ -6,12 +6,16 @@ import { renderHome } from "./ui/screens/home.js";
 import { renderMemo } from "./ui/screens/memo.js";
 import { renderRecall } from "./ui/screens/recall.js";
 import { renderResult } from "./ui/screens/result.js";
+import { renderDelay } from "./ui/screens/delay.js";
+import { renderSettings } from "./ui/screens/settings.js";
 
 const SCREENS = {
   home: renderHome,
   memo: renderMemo,
   recall: renderRecall,
   result: renderResult,
+  delay: renderDelay,
+  settings: renderSettings,
 };
 
 const store = createStore();

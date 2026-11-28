@@ -154,6 +154,20 @@ button:disabled { cursor: default; }
 .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 2px 0 8px; }
 .legend .sw.hit { background: var(--bad); } .legend .sw.warm { background: var(--warm); }
 
+/* ---- settings ---- */
+.setting h4 { margin-bottom: 8px; }
+.setting .seg button { padding: 8px 2px; font-size: 13.5px; }
+
+/* ---- recall delay ---- */
+.countdown { text-align: center; }
+.countdown p { margin: 18px 0 0; font-size: 14px; }
+.dial { --p: 100; width: min(64vw, 240px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+        background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--line) 0);
+        display: flex; align-items: center; justify-content: center; }
+.dial .big { width: 86%; height: 86%; border-radius: 50%; background: var(--card); box-shadow: 0 2px 8px rgba(20,30,60,.06);
+             display: flex; align-items: center; justify-content: center;
+             font: 700 clamp(44px, 15vw, 64px) ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
 @media (max-width: 370px) {
   :root { --gutter: 12px; }
   .stick.lg { width: 36px; height: 36px; font-size: 18px; }

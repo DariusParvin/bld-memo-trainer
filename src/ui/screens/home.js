@@ -31,7 +31,7 @@ export function renderHome(app) {
   const root = el(`<section class="screen home">
     <header class="bar">
       <div class="brand">${logo}<span class="title">BLD Memo</span></div>
-      <div class="bar-r">${app.headerExtra ?? ""}</div>
+      <button type="button" class="pill" data-act="settings">Settings</button>
     </header>
     <div class="card">
       <h4>What to scramble</h4>
