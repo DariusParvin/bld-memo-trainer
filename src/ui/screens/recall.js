@@ -1,4 +1,6 @@
-// Recall: typed letters per section (tap a section to focus it), face keypad, Check.
+// Recall: typed letters per section, face keypad. Sections are switched explicitly (Edges / Corners
+// switch, tapping a section, or the main button) — never automatically, which would reveal the
+// expected length. The main button reads "Corners →" until the last section, then "Check".
 import { el, onActions, bar, closeBtn } from "../dom.js";
 import { sequence, emptyTile, kindOf } from "../components/sticker.js";
 import { keypadHTML, bindKeypad, buzz } from "../components/keypad.js";
@@ -15,6 +17,9 @@ export function renderRecall(app) {
   const root = el(`<section class="screen recall">
     ${bar(closeBtn, `<span class="t sub">Recall</span>`,
       `<button type="button" class="pill icon" data-act="back" aria-label="Delete (Backspace)">⌫</button>`)}
+    ${drill.sections.length > 1 ? `<div class="seg recall-switch" role="radiogroup" aria-label="Section">
+      ${drill.sections.map((k) => `<button type="button" role="radio" data-act="focus" data-v="${k}">${TITLES[k]}</button>`).join("")}
+    </div>` : ""}
     <div class="sections">
       ${drill.sections.map((k) => `<button type="button" class="card section" data-act="focus" data-v="${k}">
         <h4></h4><div class="typed"></div></button>`).join("")}
@@ -22,19 +27,29 @@ export function renderRecall(app) {
     <div class="spacer"></div>
     <div class="actions">
       ${keypadHTML()}
-      <button type="button" class="go check" data-act="check">Check</button>
+      <button type="button" class="go check" data-act="main">Check</button>
     </div>
   </section>`);
 
   const cards = [...root.querySelectorAll(".section")];
+  const switches = [...root.querySelectorAll(".recall-switch button")];
+  const mainBtn = root.querySelector('[data-act="main"]');
   const update = () => {
+    switches.forEach((b) => {
+      const on = b.dataset.v === st.active;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+    const nxt = session.nextSection();
+    mainBtn.textContent = nxt ? `${TITLES[nxt]} →` : "Check";
     cards.forEach((card) => {
       const k = card.dataset.v;
-      const typed = st.recall[k], expected = drill.memo[k].length;
+      const typed = st.recall[k];
       const active = st.active === k;
       card.classList.toggle("active", active);
       card.setAttribute("aria-pressed", String(active));
-      card.querySelector("h4").textContent = `${TITLES[k]} · ${typed.length} / ${expected}`;
+      // No counts here: they would reveal how many letters are expected.
+      card.querySelector("h4").textContent = TITLES[k];
       card.querySelector(".typed").innerHTML = sequence(typed, {
         // Recall is typed letters, so typed items always show their letter (on a token if colours are on).
         colours: s.colours, letters: true, kind: kindOf(k), pairs: s.pairs, size: "sm",
@@ -44,6 +59,10 @@ export function renderRecall(app) {
   };
   update();
 
+  const mainAction = () => {
+    const nxt = session.nextSection();
+    if (nxt) { session.focus(nxt); update(); } else app.check();
+  };
   const press = (k) => { if (session.type(k)) update(); };
   const back = () => { if (session.backspace()) update(); };
   bindKeypad(root, press);
@@ -52,7 +71,7 @@ export function renderRecall(app) {
     home: () => app.home(),
     back: () => { buzz(); back(); },
     focus: (b) => { session.focus(b.dataset.v); update(); },
-    check: () => app.check(),
+    main: () => mainAction(),
   });
 
   return {
@@ -62,7 +81,11 @@ export function renderRecall(app) {
       const k = e.key.toUpperCase();
       if (k.length === 1 && LETTERS.includes(k)) { press(k); return true; }
       if (e.key === "Backspace") { back(); return true; }
-      if (e.key === "Enter") { app.check(); return true; }
+      if (e.key === "Enter") { mainAction(); return true; }
+      if (e.key === "Tab" && drill.sections.length > 1) {
+        const order = drill.sections;
+        session.focus(order[(order.indexOf(st.active) + 1) % order.length]); update(); return true;
+      }
       return false;
     },
   };

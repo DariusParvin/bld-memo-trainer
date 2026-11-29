@@ -159,6 +159,7 @@ button:disabled { cursor: default; }
 
 /* ---- recall ---- */
 .section { cursor: pointer; }
+.recall-switch { margin-bottom: 10px; }
 .section.active { border-color: var(--primary); }
 .typed { min-height: 30px; }
 .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; touch-action: manipulation; margin-top: 12px; }

@@ -94,7 +94,9 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   session.endMemo();
   assert.equal(session.phase, "recall");
   const { memo } = session.state.drill;
-  typeAll(session, memo.edges.join("") + memo.corners.join(""));
+  typeAll(session, memo.edges.join(""));
+  session.focus("corners");
+  typeAll(session, memo.corners.join(""));
   clock.advance(5000);
   const a = session.check();
   assert.equal(session.phase, "result");
@@ -121,29 +123,29 @@ test("attempt records the scramble when it was ready", () => {
   assert.equal(session.check().scramble, "R U R'");
 });
 
-test("recall auto-advances between sections and backspace crosses back", () => {
+test("recall never switches section on its own; switching is explicit", () => {
   const { session } = mk();
   session.start();
   const { memo } = session.state.drill;
   session.endMemo();
   assert.equal(session.state.active, "edges");
+  assert.equal(session.nextSection(), "corners");
   typeAll(session, memo.edges.join(""));
-  assert.equal(session.state.active, "corners");
-  session.type(memo.corners[0]);
-  assert.deepEqual(session.state.recall.corners, [memo.corners[0]]);
+  assert.equal(session.state.active, "edges", "full section does not auto-advance");
+  session.type("A"); // extra letter stays in edges
+  assert.equal(session.state.recall.edges.length, memo.edges.length + 1);
   session.backspace();
-  assert.deepEqual(session.state.recall.corners, []);
-  session.backspace(); // corners empty -> deletes the last edge letter
-  assert.equal(session.state.active, "edges");
-  assert.equal(session.state.recall.edges.length, memo.edges.length - 1);
-  // focus moves back by tap
-  session.type("A"); // refills edges -> advances
+  assert.equal(session.state.recall.edges.length, memo.edges.length);
+  session.focus("corners");
   assert.equal(session.state.active, "corners");
-  session.focus("edges");
-  assert.equal(session.state.active, "edges");
-  // typing into a full section moves on to the next non-full section
+  assert.equal(session.nextSection(), null);
+  session.backspace(); // empty corners: nothing to delete, does not cross back
+  assert.equal(session.state.active, "corners");
+  assert.equal(session.state.recall.edges.length, memo.edges.length);
   session.type("C");
   assert.deepEqual(session.state.recall.corners, ["C"]);
+  session.focus("edges");
+  assert.equal(session.state.active, "edges");
 });
 
 test("type ignores invalid letters, accepts lowercase, and caps extras", () => {
@@ -155,7 +157,7 @@ test("type ignores invalid letters, accepts lowercase, and caps extras", () => {
   assert.equal(session.type("b"), true);
   assert.deepEqual(session.state.recall.edges, ["B"]);
   for (let i = 0; i < 100; i++) session.type("A");
-  assert.equal(session.state.recall.edges.length, session.state.drill.memo.edges.length + 6);
+  assert.equal(session.state.recall.edges.length, 30, "fixed cap, independent of memo length");
 });
 
 test("check allowed with fewer letters; scoring counts misses", () => {

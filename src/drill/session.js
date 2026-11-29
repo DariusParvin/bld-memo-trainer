@@ -86,7 +86,9 @@ export function generateDrill(settings, rng = Math.random, maxTries = 1000) {
   throw new Error("could not generate a non-empty memo");
 }
 
-const MAX_EXTRA = 6; // extra letters allowed beyond the expected length in a section
+// Fixed cap per section, independent of the memo length so the cap never reveals how many
+// letters were expected (a full-cube edge memo is rarely above ~18).
+const MAX_LETTERS = 30;
 
 /**
  * @param {object} opts
@@ -226,44 +228,35 @@ export function createSession({
 
     skipDelay(now = clock()) { if (s.phase === "delay") enterRecall(now); },
 
-    /** Type one letter A–X into the active section (auto-advancing when it is full). */
+    /**
+     * Type one letter A–X into the active section. Never switches section on its own:
+     * that would reveal how many letters the section expects. The user switches explicitly.
+     */
     type(letter) {
       if (s.phase !== "recall") return false;
       letter = String(letter).toUpperCase();
       if (letter.length !== 1 || !LETTERS.includes(letter)) return false;
-      const order = s.drill.sections;
-      let k = s.active;
-      const expected = (key) => s.drill.memo[key].length;
-      if (s.recall[k].length >= expected(k)) {
-        // Full: move on to the next section, if any.
-        const later = order.slice(order.indexOf(k) + 1).find((key) => s.recall[key].length < expected(key));
-        if (later) k = later;
-      }
-      if (s.recall[k].length >= expected(k) + MAX_EXTRA) return false;
-      s.active = k;
+      const k = s.active;
+      if (s.recall[k].length >= MAX_LETTERS) return false;
       s.recall[k].push(letter);
-      if (s.recall[k].length === expected(k)) {
-        const i = order.indexOf(k);
-        const nxt = order.slice(i + 1).find((key) => expected(key) > 0);
-        if (nxt) s.active = nxt;
-      }
       return true;
     },
 
-    /** Delete the last letter; crosses back into the previous section if the active one is empty. */
+    /** Delete the last letter of the active section. */
     backspace() {
       if (s.phase !== "recall") return false;
-      const order = s.drill.sections;
-      let i = order.indexOf(s.active);
-      while (i > 0 && s.recall[order[i]].length === 0) i--;
-      const k = order[i];
-      s.active = k;
-      return s.recall[k].pop() !== undefined;
+      return s.recall[s.active].pop() !== undefined;
     },
 
-    /** Move recall focus to a section (tap on it). */
+    /** Move recall focus to a section (Edges / Corners switch). */
     focus(section) {
       if (s.phase === "recall" && s.drill.sections.includes(section)) s.active = section;
+    },
+
+    /** The section after the active one, or null if the active one is last. */
+    nextSection() {
+      const order = s.drill?.sections ?? [];
+      return order[order.indexOf(s.active) + 1] ?? null;
     },
 
     /** Submit recall (allowed with fewer letters than expected) and build the attempt record. */
