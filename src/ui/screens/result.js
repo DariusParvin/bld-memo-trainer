@@ -1,7 +1,7 @@
 // Result: score ring, times, mistakes in plain English, your recall vs expected, cube net, scramble.
 import { el, onActions, bar, closeBtn } from "../dom.js";
 import { secs, plural } from "../format.js";
-import { sequence } from "../components/sticker.js";
+import { sequence, kindOf, displayOf } from "../components/sticker.js";
 import { netHTML, mistakeFacelets } from "../components/net.js";
 import { scrambleText, sectionTitle } from "./memo.js";
 
@@ -26,6 +26,7 @@ export function renderResult(app) {
   const { score, attempt } = result;
   const pct = score.total ? Math.round((score.correct / score.total) * 100) : 100;
   const multi = drill.sections.length > 1;
+  const show = displayOf(s);
 
   const mistakes = drill.sections.flatMap((k) =>
     score.sections[k].mistakes.map((m) => `<li>${multi ? `<span class="muted">${TITLES[k]}:</span> ` : ""}${m}</li>`));
@@ -34,7 +35,7 @@ export function renderResult(app) {
     const sec = score.sections[k];
     const letters = [...attempt.recall[k]];
     const body = letters.length
-      ? sequence(letters, { presentation: s.presentation, pairs: s.pairs, size: "sm", classOf: (i) => (sec.recallOk[i] ? "" : "wrong") })
+      ? sequence(letters, { ...show, kind: kindOf(k), pairs: s.pairs, size: "sm", classOf: (i) => (sec.recallOk[i] ? "" : "wrong") })
       : `<p class="muted">Nothing typed</p>`;
     return `<div class="row"><h5>${TITLES[k]} · ${sec.correct} / ${sec.total}</h5>${body}</div>`;
   }).join("");
@@ -44,7 +45,7 @@ export function renderResult(app) {
     const matched = new Set(sec.ops.filter((o) => o.type === "match").map((o) => o.i));
     const letters = drill.memo[k];
     const body = letters.length
-      ? sequence(letters, { presentation: s.presentation, pairs: s.pairs, size: "sm", classOf: (i) => (matched.has(i) ? "" : "missed") })
+      ? sequence(letters, { ...show, kind: kindOf(k), pairs: s.pairs, size: "sm", classOf: (i) => (matched.has(i) ? "" : "missed") })
       : `<p class="muted">Already solved</p>`;
     return `<div class="row"><h5>${sectionTitle(k, letters, drill.parity)}</h5>${body}</div>`;
   }).join("");

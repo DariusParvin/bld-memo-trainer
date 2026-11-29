@@ -93,7 +93,7 @@ const app = {
   home() { session.home(); show("home"); },
 };
 
-// ---- clock: time limit / delay expiry and on-screen timers ----
+// ---- clock: recall delay expiry and on-screen timers ----
 function frame() {
   if (session.tick()) sync();
   else current?.tick?.();

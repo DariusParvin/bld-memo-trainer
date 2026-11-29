@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  createSession, generateDrill, normalizeSettings, effectiveQuiz, quizSections, DEFAULT_SETTINGS,
+  createSession, generateDrill, normalizeSettings, effectiveQuiz, quizSections, memoItems, DEFAULT_SETTINGS,
 } from "../src/drill/session.js";
 import { mulberry32 } from "../src/cube/generate.js";
 
@@ -26,9 +26,36 @@ const typeAll = (session, letters) => [...letters].forEach((l) => session.type(l
 
 test("normalizeSettings fills defaults and rejects invalid values", () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);
-  const s = normalizeSettings({ quiz: "edges", scope: "bogus", timeLimitS: 45, recallDelayS: 30, pairs: false });
+  const s = normalizeSettings({ quiz: "edges", scope: "bogus", recallDelayS: 30, pairs: false, oneAtATime: "yes" });
   assert.equal(s.quiz, "edges"); assert.equal(s.scope, "full");
-  assert.equal(s.timeLimitS, 0); assert.equal(s.recallDelayS, 30); assert.equal(s.pairs, false);
+  assert.equal(s.recallDelayS, 30); assert.equal(s.pairs, false); assert.equal(s.oneAtATime, false);
+});
+
+test("defaults: colours on, letters off, one-at-a-time off, no time limit", () => {
+  assert.equal(DEFAULT_SETTINGS.colours, true);
+  assert.equal(DEFAULT_SETTINGS.letters, false);
+  assert.equal(DEFAULT_SETTINGS.oneAtATime, false);
+  assert.ok(!("timeLimitS" in DEFAULT_SETTINGS));
+  assert.ok(!("presentation" in DEFAULT_SETTINGS));
+});
+
+test("normalizeSettings: colours and letters can't both be off", () => {
+  assert.deepEqual(
+    [normalizeSettings({ colours: false, letters: false })].map((s) => [s.colours, s.letters]), [[true, false]]);
+  const s = normalizeSettings({ colours: false, letters: true });
+  assert.equal(s.colours, false); assert.equal(s.letters, true);
+});
+
+test("normalizeSettings migrates the old presentation setting and drops the time limit", () => {
+  const st = normalizeSettings({ presentation: "stickers", timeLimitS: 60, pairs: false });
+  assert.equal(st.colours, true); assert.equal(st.letters, true); assert.equal(st.pairs, false);
+  assert.ok(!("timeLimitS" in st)); assert.ok(!("presentation" in st));
+  const lt = normalizeSettings({ presentation: "letters" });
+  assert.equal(lt.colours, false); assert.equal(lt.letters, true);
+  // explicit new fields win over a stale presentation field
+  const both = normalizeSettings({ presentation: "letters", colours: true, letters: false });
+  assert.equal(both.colours, true); assert.equal(both.letters, false);
+  assert.deepEqual(normalizeSettings({ presentation: "bogus" }), DEFAULT_SETTINGS);
 });
 
 test("E slice forces edges", () => {
@@ -63,7 +90,7 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   assert.equal(session.state.drill, first);
   assert.equal(generated.length, 2, "next drill pre-generated at memo start");
   clock.advance(12345);
-  assert.deepEqual(session.memoClock(), { mode: "up", ms: 12345 });
+  assert.equal(session.memoElapsed(), 12345);
   session.endMemo();
   assert.equal(session.phase, "recall");
   const { memo } = session.state.drill;
@@ -74,7 +101,8 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   assert.equal(a.memoMs, 12345); assert.equal(a.recallMs, 5000);
   assert.equal(a.correct, a.total); assert.ok(a.success);
   assert.equal(a.ts, "2026-11-28T10:00:00.000Z");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", presentation: "stickers" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false });
+  assert.ok(!("itemViewMs" in a), "no per-item timing unless one-at-a-time");
   assert.deepEqual(a.memo, { edges: memo.edges.join(""), corners: memo.corners.join("") });
   assert.deepEqual(a.recall, a.memo);
   assert.equal(a.scramble, null);
@@ -141,18 +169,50 @@ test("check allowed with fewer letters; scoring counts misses", () => {
   assert.deepEqual(Object.keys(a.memo), ["corners"]);
 });
 
-test("memo time limit counts down and auto-ends memo", () => {
-  const { session, clock } = mk({ timeLimitS: 30 });
+test("memo timer only counts up; tick never ends memo", () => {
+  const { session, clock } = mk();
   session.start();
-  clock.advance(10000);
-  assert.deepEqual(session.memoClock(), { mode: "down", ms: 20000 });
+  clock.advance(10 * 60 * 1000);
   assert.equal(session.tick(), false);
-  clock.advance(25000);
-  assert.equal(session.tick(), true);
-  assert.equal(session.phase, "recall");
-  assert.equal(session.state.memoMs, 30000);
-  clock.advance(2000);
-  assert.equal(session.check().recallMs, 7000, "recall timed from the limit expiry");
+  assert.equal(session.phase, "memo");
+  assert.equal(session.memoElapsed(), 600000);
+});
+
+test("memoItems: edges then corners as one sequence", () => {
+  const drill = { sections: ["edges", "corners"], memo: { edges: ["A", "B"], corners: ["C"] } };
+  assert.deepEqual(memoItems(drill), [
+    { section: "edges", letter: "A", i: 0 }, { section: "edges", letter: "B", i: 1 }, { section: "corners", letter: "C", i: 0 },
+  ]);
+});
+
+test("one at a time: navigation is clamped and view time per item is recorded", () => {
+  const { session, clock } = mk({ oneAtATime: true });
+  session.start();
+  const n = memoItems(session.state.drill).length;
+  assert.ok(n >= 3);
+  assert.equal(session.state.memoIndex, 0);
+  assert.equal(session.viewItem(-1), 0, "clamped at the start");
+  clock.advance(1000);
+  assert.equal(session.viewItem(1), 1);
+  clock.advance(2500);
+  assert.equal(session.viewItem(0), 0, "back");
+  clock.advance(500);
+  assert.equal(session.viewItem(n + 5), n - 1, "clamped at the end");
+  clock.advance(4000);
+  session.endMemo();
+  assert.equal(session.viewItem(0), n - 1, "no navigation after memo");
+  clock.advance(1000);
+  const a = session.check();
+  assert.equal(a.itemViewMs.length, n);
+  assert.equal(a.itemViewMs[0], 1500);
+  assert.equal(a.itemViewMs[1], 2500);
+  assert.equal(a.itemViewMs[n - 1], 4000);
+  assert.equal(a.itemViewMs.reduce((x, y) => x + y, 0), a.memoMs, "view times add up to memo time");
+  assert.equal(a.settings.oneAtATime, true);
+  // next drill starts again at item 0 with fresh timings
+  session.next();
+  assert.equal(session.state.memoIndex, 0);
+  assert.ok(session.state.itemViewMs.every((x) => x === 0));
 });
 
 test("recall delay: countdown, expiry and skip", () => {
@@ -177,19 +237,10 @@ test("recall delay: countdown, expiry and skip", () => {
   assert.equal(session.phase, "recall");
 });
 
-test("time limit + delay: expiry chains into the delay", () => {
-  const { session, clock } = mk({ timeLimitS: 30, recallDelayS: 15 });
-  session.start();
-  clock.advance(31000);
-  session.tick();
-  assert.equal(session.phase, "delay");
-  assert.equal(session.delayRemaining(), 14000);
-});
-
 test("setSettings regenerates the upcoming drill when scope/quiz changes", () => {
   const { session, generated } = mk();
   session.prepare();
-  session.setSettings({ presentation: "letters" });
+  session.setSettings({ letters: true, oneAtATime: true });
   assert.equal(generated.length, 1);
   session.setSettings({ scope: "U" });
   assert.equal(generated.length, 2);

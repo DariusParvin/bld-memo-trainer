@@ -1,6 +1,6 @@
 // Drill state machine (spec §6): home -> memo -> [delay] -> recall -> result -> memo ...
 // Pure logic, no DOM, no timers: time comes from an injectable clock, and the UI calls
-// tick() to let the session react to the memo time limit / recall delay expiring.
+// tick() to let the session react to the recall delay expiring.
 
 import { generateState } from "../cube/generate.js";
 import { toFacelets } from "../cube/state.js";
@@ -11,33 +11,52 @@ import { scoreAttempt } from "./score.js";
 export const DEFAULT_SETTINGS = Object.freeze({
   quiz: "both",          // "both" | "edges" | "corners"
   scope: "full",         // "full" | "U" | "E" | "D"
-  presentation: "stickers", // "stickers" | "letters"
+  colours: true,         // memo items drawn as colour tokens (primary + secondary colours)
+  letters: false,        // memo items show their letter (at least one of colours/letters is on)
   pairs: true,
+  oneAtATime: false,     // memo shows one item at a time, navigated back and forth
   showScramble: false,
-  timeLimitS: 0,         // 0 = off
   recallDelayS: 0,       // 0 = off
 });
 
 export const SETTING_OPTIONS = Object.freeze({
   quiz: ["both", "edges", "corners"],
   scope: ["full", "U", "E", "D"],
-  presentation: ["stickers", "letters"],
+  colours: [true, false],
+  letters: [true, false],
   pairs: [true, false],
+  oneAtATime: [true, false],
   showScramble: [true, false],
-  timeLimitS: [0, 30, 60, 90, 120],
   recallDelayS: [0, 15, 30, 60],
 });
 
-/** Copy of `s` with every unknown / invalid field replaced by its default. */
+// Pre-2026-11-28 settings had presentation: "stickers" | "letters" instead of two toggles.
+const LEGACY_PRESENTATION = {
+  stickers: { colours: true, letters: true },
+  letters: { colours: false, letters: true },
+};
+
+/**
+ * Copy of `s` with every unknown / invalid field replaced by its default. Migrates the old
+ * `presentation` setting and drops removed ones (e.g. timeLimitS). Colours and letters can't
+ * both be off: if they are, colours is switched back on.
+ */
 export function normalizeSettings(s) {
   const out = { ...DEFAULT_SETTINGS };
   if (s && typeof s === "object") {
+    const legacy = LEGACY_PRESENTATION[s.presentation];
+    if (legacy && typeof s.colours !== "boolean" && typeof s.letters !== "boolean") Object.assign(out, legacy);
     for (const k of Object.keys(DEFAULT_SETTINGS)) {
       if (SETTING_OPTIONS[k].includes(s[k])) out[k] = s[k];
     }
   }
+  if (!out.colours && !out.letters) out.colours = true;
   return out;
 }
+
+/** The memo as one sequence, edges then corners: [{ section, letter, i (index within section) }]. */
+export const memoItems = (drill) =>
+  drill.sections.flatMap((section) => drill.memo[section].map((letter, i) => ({ section, letter, i })));
 
 /** Quiz actually used: the E slice has no corners, so it forces edges. */
 export const effectiveQuiz = (settings) => (settings.scope === "E" ? "edges" : settings.quiz);
@@ -97,6 +116,8 @@ export function createSession({
     recall: {},        // section -> string[]
     active: null,      // active recall section
     result: null,      // { score, attempt }
+    // one-at-a-time memo: index of the item shown (into memoItems), ms spent on each item
+    memoIndex: 0, itemViewMs: null, viewSince: 0,
   };
 
   function makeUpcoming() {
@@ -117,6 +138,9 @@ export function createSession({
     s.recall = Object.fromEntries(s.drill.sections.map((k) => [k, []]));
     s.active = firstSection();
     s.result = null;
+    s.memoIndex = 0;
+    s.itemViewMs = cfg.oneAtATime ? memoItems(s.drill).map(() => 0) : null;
+    s.viewSince = s.memoStart;
     makeUpcoming(); // next drill's scramble starts computing now
   }
 
@@ -129,11 +153,17 @@ export function createSession({
     s.recallStart = now;
   }
 
+  // Credit the time since the last navigation to the item currently shown.
+  function creditView(now) {
+    if (!s.itemViewMs || !s.itemViewMs.length) return;
+    s.itemViewMs[s.memoIndex] += Math.max(0, now - s.viewSince);
+    s.viewSince = now;
+  }
+
   function endMemo(now = clock()) {
     if (s.phase !== "memo") return;
-    const limit = cfg.timeLimitS * 1000;
     s.memoMs = Math.max(0, now - s.memoStart);
-    if (limit && s.memoMs > limit) s.memoMs = limit;
+    creditView(now);
     if (cfg.recallDelayS > 0) {
       s.phase = "delay";
       s.delayEnd = now + cfg.recallDelayS * 1000;
@@ -168,11 +198,19 @@ export function createSession({
 
     endMemo,
 
-    /** Memo time shown: counts up, or down (remaining) when a limit is set. */
-    memoClock(now = clock()) {
-      const elapsed = Math.max(0, now - s.memoStart);
-      const limit = cfg.timeLimitS * 1000;
-      return limit ? { mode: "down", ms: Math.max(0, limit - elapsed) } : { mode: "up", ms: elapsed };
+    /** Memo time so far (the memo timer only counts up). */
+    memoElapsed(now = clock()) { return Math.max(0, now - s.memoStart); },
+
+    /**
+     * One-at-a-time memo: show item `index` (clamped to the sequence). Time spent on the
+     * previous item is recorded when one-at-a-time was on at memo start. Returns the index shown.
+     */
+    viewItem(index, now = clock()) {
+      if (s.phase !== "memo") return s.memoIndex;
+      const n = memoItems(s.drill).length;
+      const i = Math.max(0, Math.min(n - 1, Math.trunc(index) || 0));
+      if (i !== s.memoIndex) { creditView(now); s.memoIndex = i; }
+      return s.memoIndex;
     },
     delayRemaining(now = clock()) { return Math.max(0, s.delayEnd - now); },
     recallElapsed(now = clock()) { return Math.max(0, now - s.recallStart); },
@@ -180,10 +218,7 @@ export function createSession({
     /** Advance time-driven transitions. Returns true if the phase changed. */
     tick(now = clock()) {
       const before = s.phase;
-      if (s.phase === "memo" && cfg.timeLimitS && now - s.memoStart >= cfg.timeLimitS * 1000) {
-        endMemo(s.memoStart + cfg.timeLimitS * 1000);
-        if (s.phase === "delay" && now >= s.delayEnd) enterRecall(s.delayEnd);
-      } else if (s.phase === "delay" && now >= s.delayEnd) {
+      if (s.phase === "delay" && now >= s.delayEnd) {
         enterRecall(s.delayEnd);
       }
       return s.phase !== before;
@@ -244,7 +279,7 @@ export function createSession({
       const attempt = {
         id: newId(),
         ts: timestamp(),
-        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, presentation: cfg.presentation },
+        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime },
         scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
         memo, recall,
         memoMs: Math.round(s.memoMs),
@@ -253,6 +288,7 @@ export function createSession({
         total: score.total,
         success: score.success,
       };
+      if (s.itemViewMs) attempt.itemViewMs = s.itemViewMs.map((ms) => Math.round(ms));
       s.result = { score, attempt };
       s.phase = "result";
       return attempt;

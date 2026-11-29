@@ -1,16 +1,22 @@
 // Settings (persisted). Scope and quiz live on the home screen; the rest are here.
 import { el, onActions, bar } from "../dom.js";
 
+const ON_OFF = [[true, "On"], [false, "Off"]];
 const ROWS = [
-  { k: "presentation", label: "Presentation", opts: [["stickers", "Stickers"], ["letters", "Letters"]] },
-  { k: "pairs", label: "Group into pairs", opts: [[true, "On"], [false, "Off"]] },
+  { k: "colours", label: "Show colours", hint: "Each sticker in its colour, with its piece’s other colours alongside.", opts: ON_OFF },
+  { k: "letters", label: "Show letters", hint: "Colours and letters can’t both be off.", opts: ON_OFF },
+  { k: "pairs", label: "Group into pairs", opts: ON_OFF },
+  { k: "oneAtATime", label: "One at a time", hint: "Memo shows one sticker at a time. Swipe, tap the sides or use ← → to move.",
+    opts: [[false, "Off"], [true, "On"]] },
   { k: "showScramble", label: "Show scramble during memo", hint: "Behind a “Scramble” button. Always shown on the result.",
     opts: [[false, "Off"], [true, "On"]] },
-  { k: "timeLimitS", label: "Memo time limit", hint: "When time runs out, recall starts.",
-    opts: [[0, "Off"], [30, "30s"], [60, "60s"], [90, "90s"], [120, "120s"]] },
   { k: "recallDelayS", label: "Recall delay", hint: "A countdown between memo and recall, like executing a solve.",
     opts: [[0, "Off"], [15, "15s"], [30, "30s"], [60, "60s"]] },
 ];
+
+// Turning off the last of colours / letters is not allowed: that option is disabled.
+const OTHER = { colours: "letters", letters: "colours" };
+const locked = (s, k, v) => v === false && k in OTHER && !s[OTHER[k]];
 
 export function renderSettings(app) {
   const s = app.session.settings;
@@ -21,7 +27,8 @@ export function renderSettings(app) {
       <h4>${r.label}</h4>
       <div class="seg" role="radiogroup" aria-label="${r.label}">
         ${r.opts.map(([v, name]) => `<button type="button" role="radio" aria-checked="${s[r.k] === v}"
-          class="${s[r.k] === v ? "on" : ""}" data-act="set" data-k="${r.k}" data-v="${v}">${name}</button>`).join("")}
+          class="${s[r.k] === v ? "on" : ""}" data-act="set" data-k="${r.k}" data-v="${v}"
+          ${locked(s, r.k, v) ? "disabled" : ""}>${name}</button>`).join("")}
       </div>
       ${r.hint ? `<p class="hint">${r.hint}</p>` : ""}
     </div>`).join("")}

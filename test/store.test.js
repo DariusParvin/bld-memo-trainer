@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS } from "../src/drill/session.js";
 
 const attempt = (over = {}) => ({
   id: "a1", ts: "2026-11-28T10:00:00.000Z",
-  settings: { quiz: "both", scope: "full", presentation: "stickers" },
+  settings: { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false },
   scramble: null,
   memo: { edges: "ALJF", corners: "DK" }, recall: { edges: "ALJF", corners: "DK" },
   memoMs: 20000, recallMs: 5000, correct: 6, total: 6, success: true, ...over,
@@ -16,10 +16,38 @@ test("settings: defaults, round-trip, invalid data ignored", () => {
   const storage = memoryStorage();
   const store = createStore(storage);
   assert.deepEqual(store.loadSettings(), DEFAULT_SETTINGS);
-  store.saveSettings({ ...DEFAULT_SETTINGS, scope: "D", timeLimitS: 60 });
-  assert.deepEqual(createStore(storage).loadSettings(), { ...DEFAULT_SETTINGS, scope: "D", timeLimitS: 60 });
+  store.saveSettings({ ...DEFAULT_SETTINGS, scope: "D", letters: true, oneAtATime: true });
+  assert.deepEqual(createStore(storage).loadSettings(), { ...DEFAULT_SETTINGS, scope: "D", letters: true, oneAtATime: true });
   storage.setItem(SETTINGS_KEY, "{not json");
   assert.deepEqual(createStore(storage).loadSettings(), DEFAULT_SETTINGS);
+});
+
+test("settings saved before the colours/letters toggles migrate without crashing", () => {
+  const old = { quiz: "edges", scope: "U", presentation: "stickers", pairs: false, showScramble: true, timeLimitS: 30, recallDelayS: 15 };
+  const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify(old) });
+  const store = createStore(storage);
+  const s = store.loadSettings();
+  assert.deepEqual(s, { ...DEFAULT_SETTINGS, quiz: "edges", scope: "U", colours: true, letters: true, pairs: false,
+    showScramble: true, recallDelayS: 15 });
+  store.saveSettings(s);
+  const saved = JSON.parse(storage.getItem(SETTINGS_KEY));
+  assert.ok(!("timeLimitS" in saved) && !("presentation" in saved), "removed settings are dropped on save");
+  storage.setItem(SETTINGS_KEY, JSON.stringify({ presentation: "letters" }));
+  assert.deepEqual(createStore(storage).loadSettings(), { ...DEFAULT_SETTINGS, colours: false, letters: true });
+});
+
+test("attempts: optional itemViewMs round-trips; old attempts without it still load", () => {
+  const storage = memoryStorage({ [ATTEMPTS_KEY]: JSON.stringify([
+    attempt({ id: "old", settings: { quiz: "both", scope: "full", presentation: "stickers" } }),
+    attempt({ id: "bad", itemViewMs: "nope" }),
+  ]) });
+  const store = createStore(storage);
+  const list = store.loadAttempts();
+  assert.deepEqual(list.map((a) => a.id), ["old", "bad"]);
+  assert.ok(!("itemViewMs" in list[1]), "malformed optional field dropped, attempt kept");
+  store.addAttempt(attempt({ id: "new", itemViewMs: [1200, 800, 0, 3100, 450, 900] }));
+  const again = createStore(storage).loadAttempts();
+  assert.deepEqual(again.find((a) => a.id === "new").itemViewMs, [1200, 800, 0, 3100, 450, 900]);
 });
 
 test("attempts: append, persist, update", () => {

@@ -64,7 +64,7 @@
 <main>
   <h1>BLD Memo Trainer</h1>
   <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
-  <p class="meta">Status: <strong>v1 ready for implementation</strong> · Last updated 2026‑11‑27 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
+  <p class="meta">Status: <strong>v1 ready for implementation</strong> · Last updated 2026‑11‑28 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
     <ol>
@@ -112,13 +112,13 @@
 
   <!-- ============================================================ -->
   <h2 id="ladder">3. Difficulty ladder</h2>
-  <p>The same memo can be <em>presented</em> in increasingly realistic ways. Each rung adds one real‑solve skill. Recall is always identical: type letters, the app checks. So presentation is a single setting backed by swappable renderers.</p>
+  <p>The same memo can be <em>presented</em> in increasingly realistic ways. Each rung adds one real‑solve skill. Recall is always identical: type letters, the app checks. Levels 1–3 are chosen with two independent toggles, <em>Show colours</em> and <em>Show letters</em> (at least one stays on), backed by one renderer used everywhere memo items appear.</p>
   <div class="scroll">
   <table>
     <tr><th>Level</th><th>Presentation</th><th>Skill trained</th><th>When</th></tr>
-    <tr><td>1 · Letters</td><td>Plain letters <code>AL JF WT</code></td><td>Pure memory</td><td>v1</td></tr>
-    <tr><td>2 · Stickers <em>(default)</em></td><td>Letters on face‑coloured sticker tiles (mockup B)</td><td>Memory + where letters live</td><td>v1</td></tr>
-    <tr><td>3 · Colours only</td><td>No letters. Primary‑colour tile + small trapezoid(s) in the adjacent colour(s), as if seen at an angle. Edges: 1 trapezoid. Corners: <strong>2</strong> trapezoids (one colour alone is ambiguous — e.g. white+blue is both corner A and B).</td><td>Sticker → letter lookup (as when tracing) + memory</td><td>v1.1 (after a design spike)</td></tr>
+    <tr><td>1 · Letters</td><td>Letters on, colours off: plain letters <code>AL JF WT</code></td><td>Pure memory</td><td>v1</td></tr>
+    <tr><td>2 · Colours + letters</td><td>Both on: the colour token (below) with its letter on the front sticker</td><td>Memory + where letters live</td><td>v1</td></tr>
+    <tr><td>3 · Colours only <em>(default)</em></td><td>Colours on, letters off. Colour token: the sticker as the front square in its <strong>primary</strong> colour (its face), with the piece's other sticker(s) as <strong>secondary</strong> colours in trapezoids attached to it, as if the piece were seen from above‑right. Edges: 1 trapezoid (top). Corners: <strong>2</strong> trapezoids, top and right (one colour alone is ambiguous — e.g. white+blue is both corner A and B). Layout rule: turn the view so the sticker sits at the top‑right of its face; the neighbour above goes on top, the neighbour to the right on the side (in the engine's corner sticker order: side = next sticker, top = the one after). So a sticker always looks the same, and every one of the 24 corner and 24 edge tokens is distinct.</td><td>Sticker → letter lookup (as when tracing) + memory</td><td>v1</td></tr>
     <tr><td>4 · Cube <em>(expert)</em></td><td>A 3D scrambled cube you drag to inspect (cubing.js <code>&lt;twisty-player&gt;</code>); optionally C‑style dark "focus" look</td><td>Full real memo: trace + letter + remember</td><td>v4</td></tr>
   </table>
   </div>
@@ -172,8 +172,9 @@
     <tr><td>Generation</td><td>Realistic from day one: random valid state → trace</td></tr>
     <tr><td>Scramble notation</td><td>Yes, in v1 (solve state with cubing.js, invert)</td></tr>
     <tr><td>Layer training</td><td>v1: scramble only one layer's pieces (U / E / D). Filtered drills = nice to have.</td></tr>
-    <tr><td>Default visual style</td><td><strong>Mockup B "Stickers"</strong> (<code>docs/mockups.html#B</code>). C's dark focus look inspires the later expert mode.</td></tr>
-    <tr><td>Memo timing</td><td>Free by default; optional time limit</td></tr>
+    <tr><td>Default visual style</td><td><strong>Mockup B "Stickers"</strong> (<code>docs/mockups.html#B</code>). C's dark focus look inspires the later expert mode. Memo items use the colour tokens of §3 (since 2026‑11‑28).</td></tr>
+    <tr><td>Memo timing</td><td>Free: the memo timer only counts up (no time limit)</td></tr>
+    <tr><td>Memo display</td><td>Colours only by default; letters and colours are independent toggles (§3). Optional one‑at‑a‑time memo.</td></tr>
     <tr><td>Devices</td><td>Phone first; desktop supported (centred column, keyboard)</td></tr>
     <tr><td>Recall input</td><td>Custom on‑screen keypad arranged by face (6 rows × 4); physical keyboard also works</td></tr>
     <tr><td>Hosting</td><td>GitHub Pages, public repo</td></tr>
@@ -188,10 +189,11 @@
     <tr><th>Setting</th><th>Options</th><th>Default</th></tr>
     <tr><td>Quiz on</td><td>Edges + corners · Edges · Corners</td><td>Edges + corners</td></tr>
     <tr><td>Scramble scope</td><td>Full cube · U layer · E slice · D layer</td><td>Full cube</td></tr>
-    <tr><td>Presentation</td><td>Stickers · Letters</td><td>Stickers</td></tr>
-    <tr><td>Group into pairs</td><td>on/off</td><td>on</td></tr>
+    <tr><td>Show colours</td><td>on/off (colour tokens, §3); can't be off while letters is off</td><td>on</td></tr>
+    <tr><td>Show letters</td><td>on/off; can't be off while colours is off</td><td>off</td></tr>
+    <tr><td>Group into pairs</td><td>on/off (grouped view only)</td><td>on</td></tr>
+    <tr><td>One at a time</td><td>on/off — memo shows a single item, large and centred, with a position indicator and back/forward navigation (see Flow)</td><td>off</td></tr>
     <tr><td>Show scramble</td><td>on/off (shown collapsed behind a "Scramble" button during memo; always visible on result)</td><td>off</td></tr>
-    <tr><td>Memo time limit</td><td>off · 30 s · 60 s · 90 s · 120 s</td><td>off</td></tr>
     <tr><td>Recall delay</td><td>off · 15 s · 30 s · 60 s (countdown screen between memo and recall, simulating execution)</td><td>off</td></tr>
   </table>
   <p>"Quiz on" and "Scramble scope" are independent. E.g. Full cube + Edges = full realistic scramble, only edges quizzed (parity can occur). E slice has no corners: if scope = E slice, quiz is forced to Edges (UI shows corners option disabled).</p>
@@ -199,9 +201,10 @@
   <h3>Flow</h3>
   <ol>
     <li><strong>Setup / home</strong> — mode cards (as mockup B), today's summary, Start.</li>
-    <li><strong>Memo</strong> — memo shown per section (Edges, Corners) with count and a "parity" label when edge count is odd. Timer counts up (or down if a limit is set; on expiry go to recall automatically). "Got it" (or <kbd>Space</kbd>) ends memo. Screen wake lock held.</li>
+    <li><strong>Memo</strong> — memo shown per section (Edges, Corners) with count and a "parity" label when edge count is odd. Items are drawn per the colours / letters toggles (edge tokens for edges, corner tokens for corners). Timer counts up. "Got it" (or <kbd>Space</kbd>) ends memo. Screen wake lock held.
+      <br><em>One at a time:</em> a single item, large and centred; above it "Edges 3 / 11" and progress segments across edges then corners. Edges then corners form one sequence; move with swipe left/right, tap the left/right half or the ‹ › buttons, or <kbd>←</kbd>/<kbd>→</kbd>. Neighbouring items are never visible. Pairs grouping doesn't apply. Time spent on each item is recorded (<code>itemViewMs</code>).</li>
     <li><strong>Recall delay</strong> (if enabled) — big countdown, skippable.</li>
-    <li><strong>Recall</strong> — sections with typed letters as sticker tiles (or plain letters in Letters mode). Active section highlighted; typing fills it; when the section reaches its expected length focus auto‑advances to the next section; tap a section to move focus back. Backspace deletes (crossing back into the previous section if the current one is empty). "Check" (or <kbd>Enter</kbd>) submits; allowed with fewer letters than expected.</li>
+    <li><strong>Recall</strong> — sections with the typed letters (always with their letter: on a colour token when colours are on, else plain). Active section highlighted; typing fills it; when the section reaches its expected length focus auto‑advances to the next section; tap a section to move focus back. Backspace deletes (crossing back into the previous section if the current one is empty). "Check" (or <kbd>Enter</kbd>) submits; allowed with fewer letters than expected.</li>
     <li><strong>Result</strong> — score (correct / total), memo time, recall time, your recall with wrong letters outlined, a plain‑English mistakes line (e.g. "Swapped X and N", "Missed T", "Wrote J instead of F"), expected memo, scramble, mistakes on a cube net (mockup B), Next (or <kbd>Enter</kbd>).</li>
     <li><strong>Stats</strong> — reachable from home: averages and history list (see below).</li>
   </ol>
@@ -256,25 +259,28 @@
   </ul>
 
   <h3>Storage schema (v1)</h3>
-<pre><code>localStorage["bld.settings.v1"] = { quiz, scope, presentation, pairs, showScramble, timeLimitS, recallDelayS }
+<pre><code>localStorage["bld.settings.v1"] = { quiz, scope, colours, letters, pairs, oneAtATime, showScramble, recallDelayS }
 localStorage["bld.attempts.v1"] = [ {
   id, ts,                         // ISO timestamp
-  settings: { quiz, scope, presentation },
+  settings: { quiz, scope, colours, letters, oneAtATime },  // before 2026‑11‑28: { quiz, scope, presentation }
   scramble,                       // string | null
   memo:   { edges: "ALJFWTCXNPH", corners: "DKSGPW" },
   recall: { edges: "ALJFWTCNXPH", corners: "DKSGPW" },
   memoMs, recallMs,
-  correct, total, success
+  correct, total, success,
+  itemViewMs?                     // optional, one‑at‑a‑time memo only: ms spent on each memo item,
+                                  // indexed edges then corners (sums to memoMs)
 } ]</code></pre>
-  <p>Versioned keys; a future schema bump migrates or ignores old data, never crashes.</p>
+  <p>Versioned keys; a future schema bump migrates or ignores old data, never crashes. Settings saved before 2026‑11‑28 migrate on load: <code>presentation: "stickers"</code> → colours + letters on, <code>"letters"</code> → letters only; <code>timeLimitS</code> is dropped. A malformed optional field (e.g. <code>itemViewMs</code>) is dropped rather than discarding the attempt.</p>
 
   <!-- ============================================================ -->
   <h2 id="ui">8. v1 UI spec</h2>
   <ul>
     <li><strong>Visual reference:</strong> <code>docs/mockups.html</code>, version B (Stickers) for all four screens. Match its feel: light blue‑grey background, white rounded cards, bold sans, blue primary button at the bottom.</li>
-    <li><strong>Sticker tiles:</strong> letter on a tile in its face colour (white tiles get dark text and a visible border; yellow tiles dark text). Colours as in the spec's CSS variables.</li>
+    <li><strong>Colour tokens:</strong> inline SVG drawn like a cubie on dark plastic (the dark body keeps white and yellow distinct and makes the trapezoids read as attached): front sticker square + top trapezoid (edges) or top + right trapezoids (corners, one‑point perspective towards the top‑right). Colours come from the engine's scheme (piece‑of‑letter / face‑of‑letter), never hand‑typed tables. With letters on, the letter sits on the front sticker (dark on white/yellow, white elsewhere). Colours as in the spec's CSS variables.</li>
     <li><strong>Keypad:</strong> 6 rows (U L F R B D) × 4 letters, each key in its face colour; backspace in the header; large "Check" button below. Keys ≥ 44 px tall on phones if space allows.</li>
-    <li><strong>Letters presentation:</strong> same layouts, letters rendered plain (monospace, dark) instead of tiles; keypad stays coloured.</li>
+    <li><strong>Letters only:</strong> same layouts, letters rendered plain (monospace, dark) instead of tokens; keypad stays coloured.</li>
+    <li><strong>One‑at‑a‑time memo:</strong> token about 40% of the screen width; ‹ › buttons beside it (disabled at the ends); the whole item area is a swipe/tap target.</li>
     <li><strong>Layout:</strong> single column, max‑width ~480 px, centred on desktop. Respect safe‑area insets. No horizontal scroll at 360 px wide.</li>
     <li><strong>Keyboard:</strong> letters A–X type, <kbd>Backspace</kbd> deletes, <kbd>Space</kbd> ends memo, <kbd>Enter</kbd> = check / next, <kbd>Esc</kbd> = back to home.</li>
     <li><strong>Phone touches:</strong> Screen Wake Lock during memo (feature‑detect), <code>navigator.vibrate(10)</code> on keypress where supported, no zoom on double‑tap for the keypad.</li>
@@ -310,7 +316,7 @@ src/
     session.js         drill state machine (setup → memo → delay → recall → result)
   ui/
     screens/*.js       home, memo, delay, recall, result, stats
-    components/*.js    sticker tile, keypad, cube net
+    components/*.js    colour token / letter tile, keypad, cube net
   stats/
     store.js           settings + attempts persistence, export/import
     summary.js         averages, streaks, success rate
@@ -329,6 +335,8 @@ test/
     <li><strong>Parity:</strong> parity flag ⇔ odd edge count ⇔ odd corner count (full scope).</li>
     <li><strong>Scramble:</strong> applying the generated scramble to a solved cube reproduces the state, for every scope.</li>
     <li><strong>Scoring:</strong> exact match, single wrong letter, adjacent swap, missing letter, extra letter, empty recall.</li>
+    <li><strong>Colour tokens:</strong> every edge sticker's secondary colour is its piece's other sticker; for every corner sticker, side × top = the sticker's outward normal; all 24 edge and 24 corner tokens are distinct.</li>
+    <li><strong>Settings / session:</strong> colours + letters never both off; old settings migrate; one‑at‑a‑time navigation clamps and per‑item view times sum to memo time; old attempts without <code>itemViewMs</code> still load.</li>
   </ul>
   <h3>v1 acceptance checklist</h3>
   <ul>
@@ -347,7 +355,7 @@ test/
     <li><strong>M1 · Engine</strong> — scheme, state, moves, generate, trace + all engine tests green.</li>
     <li><strong>M2 · Scramble spike</strong> — confirm cubing.js API/CDN works in the browser (and in Node if possible); implement <code>scrambler.js</code> with prefetch; scramble verification test. Record findings in the decision log.</li>
     <li><strong>M3 · Drill UI</strong> — home, memo, recall, result screens in style B, keypad, keyboard shortcuts, scoring.</li>
-    <li><strong>M4 · Settings, delay, time limit</strong>.</li>
+    <li><strong>M4 · Settings, delay</strong> (the memo time limit built here was removed on 2026‑11‑28).</li>
     <li><strong>M5 · Stats &amp; history</strong> — persistence, stats screen, export/import.</li>
     <li><strong>M6 · Polish &amp; deploy</strong> — wake lock, haptics, phone testing, GitHub Pages, README with live link.</li>
   </ol>
@@ -357,19 +365,14 @@ test/
   <div class="phase">
     <h3>v1 · Realistic memo drill <span class="tag now">Now</span></h3>
     <p class="value">Practise remembering the exact letters a real solve would give you.</p>
-    <ul><li>Everything in §6–§11. Presentations: Stickers (default), Letters.</li></ul>
-  </div>
-  <div class="phase">
-    <h3>v1.1 · Colours‑only presentation <span class="tag next">Next</span></h3>
-    <p class="value">Ladder level 3 — translate stickers to letters, like when tracing.</p>
-    <ul><li>Design spike first (mock edge + corner tokens), then implement as a third renderer.</li></ul>
+    <ul><li>Everything in §6–§11. Display: colours only (default), colours + letters, letters only; optional one‑at‑a‑time memo.</li></ul>
   </div>
   <div class="phase">
     <h3>v2 · Mistake heatmap <span class="tag next">Next</span></h3>
     <p class="value">See exactly where your memo breaks down.</p>
     <ul>
       <li>Error rates by letter pair, by position in the sequence, by sticker on the cube net — computed from stored history.</li>
-      <li>Optional per‑pair timing (C‑style "one pair at a time" memo mode) for richer data.</li>
+      <li>Per‑item timing from one‑at‑a‑time memo (<code>itemViewMs</code>, already recorded since 2026‑11‑28) for richer data.</li>
       <li>Nice to have: filtered drills (full scrambles kept only if they have 2+ cycle breaks, a flipped edge, a twisted corner, parity, or long memo).</li>
     </ul>
   </div>
@@ -416,6 +419,10 @@ test/
     <li>2026‑11‑27 — Speffz, Old Pochmann (UR / UBL), realistic generation, scramble notation via cubing.js, layer scope in v1, style B default, phone first.</li>
     <li>2026‑11‑28 — M2 spike: cubing.js confirmed (<code>experimentalSolve3x3x3IgnoringCenters</code> + <code>KPattern</code>), loaded from <code>cdn.cubing.net/v0</code> (raw jsDelivr npm build, jsDelivr <code>+esm</code> and esm.sh don't work in the browser); runs in Node too, so scramble verification is a real test (<code>cubing@0.66.1</code> devDependency). Every scramble is re‑verified with our move engine at runtime because the CDN version floats. cubejs fallback not needed.</li>
     <li>2026‑11‑28 — M3/M4 UI: the home screen's mode cards select <em>Scramble scope</em> (Full cube / Top layer / Middle slice / Bottom layer) and a separate segmented control selects <em>Quiz on</em> (mockup B's cards mixed the two, but §6 keeps them independent). The other settings live on a Settings screen reached from a pill in the home header. Stats entry omitted until M5.</li>
+    <li>2026‑11‑28 — User feedback: "Presentation: Stickers / Letters" replaced by two independent toggles, <em>Show colours</em> and <em>Show letters</em> (at least one on; the UI disables the last one's Off). Default is colours only, so ladder level 3 (colour tokens) ships in v1 instead of v1.1, and the old Stickers look (letters on flat tiles) is replaced by colours + letters. Old saved settings migrate (stickers → both on, letters → letters only).</li>
+    <li>2026‑11‑28 — Colour token layout: perspective cubie on dark plastic; edge = 1 trapezoid on top, corner = trapezoids on top and right, assigned by "sticker at the top‑right of its face" (side = next sticker in the corner's cyclic order, top = the one after). A test checks side × top = the sticker's normal for all 24 corner stickers, and that all tokens are distinct. In recall, typed items always show their letter.</li>
+    <li>2026‑11‑28 — Memo time limit removed (setting, session logic, tests); the memo timer only counts up. Recall delay kept.</li>
+    <li>2026‑11‑28 — New "One at a time" memo setting (default off): single centred item, "Edges 3 / 11" + progress segments, swipe / tap halves / ‹ › / arrow keys; edges then corners as one sequence; pairs setting ignored there. Attempts store optional <code>itemViewMs</code> (ms per item) for the future heatmap.</li>
   </ul>
 
   <!-- ============================================================ -->
@@ -426,7 +433,6 @@ test/
     <li>Audio mode: letters read aloud (for audio corner memo).</li>
     <li>Share a drill via URL (seeded generator) so two people can race the same memo.</li>
     <li>Partial memo drills: "memo just the first N letters", increasing over time.</li>
-    <li>Toggle colours off in Stickers mode once confident.</li>
   </ul>
 </main>
 

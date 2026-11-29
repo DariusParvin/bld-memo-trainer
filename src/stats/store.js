@@ -36,6 +36,19 @@ const isAttempt = (a) =>
   a.memo && typeof a.memo === "object" && a.recall && typeof a.recall === "object" &&
   Number.isFinite(a.correct) && Number.isFinite(a.total);
 
+// Optional fields added after v1 shipped; older attempts simply lack them.
+//   itemViewMs: number[]  ms spent on each memo item (edges then corners) in one-at-a-time memo
+const validViewMs = (v) => Array.isArray(v) && v.every((x) => Number.isFinite(x) && x >= 0);
+
+/** Drop malformed optional fields instead of rejecting the whole attempt. */
+function cleanAttempt(a) {
+  if ("itemViewMs" in a && !validViewMs(a.itemViewMs)) {
+    const { itemViewMs, ...rest } = a;
+    return rest;
+  }
+  return a;
+}
+
 export function createStore(storage = defaultStorage()) {
   const readJSON = (key) => {
     try {
@@ -58,7 +71,7 @@ export function createStore(storage = defaultStorage()) {
   const attempts = () => {
     if (!attemptsCache) {
       const raw = readJSON(ATTEMPTS_KEY);
-      attemptsCache = Array.isArray(raw) ? raw.filter(isAttempt) : [];
+      attemptsCache = Array.isArray(raw) ? raw.filter(isAttempt).map(cleanAttempt) : [];
     }
     return attemptsCache;
   };
@@ -72,7 +85,7 @@ export function createStore(storage = defaultStorage()) {
 
     addAttempt(a) {
       if (!isAttempt(a)) throw new Error("invalid attempt");
-      attempts().push(a);
+      attempts().push(cleanAttempt(a));
       return writeJSON(ATTEMPTS_KEY, attempts());
     },
 

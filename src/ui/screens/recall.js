@@ -1,6 +1,6 @@
 // Recall: typed letters per section (tap a section to focus it), face keypad, Check.
 import { el, onActions, bar, closeBtn } from "../dom.js";
-import { sequence, emptyTile } from "../components/sticker.js";
+import { sequence, emptyTile, kindOf } from "../components/sticker.js";
 import { keypadHTML, bindKeypad, buzz } from "../components/keypad.js";
 import { LETTERS } from "../../cube/scheme.js";
 
@@ -36,7 +36,8 @@ export function renderRecall(app) {
       card.setAttribute("aria-pressed", String(active));
       card.querySelector("h4").textContent = `${TITLES[k]} · ${typed.length} / ${expected}`;
       card.querySelector(".typed").innerHTML = sequence(typed, {
-        presentation: s.presentation, pairs: s.pairs, size: "sm",
+        // Recall is typed letters, so typed items always show their letter (on a token if colours are on).
+        colours: s.colours, letters: true, kind: kindOf(k), pairs: s.pairs, size: "sm",
         tail: active ? emptyTile("sm", "cursor") : typed.length ? "" : emptyTile("sm"),
       });
     });
