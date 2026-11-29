@@ -62,11 +62,13 @@ document.addEventListener("visibilitychange", () => {
 // ---- rendering ----
 function show(name) {
   current?.destroy?.();
+  const sameView = name === view;
   view = name;
   current = SCREENS[name](app);
   appEl.replaceChildren(current.el);
   appEl.dataset.view = name;
-  window.scrollTo(0, 0);
+  // Re-rendering the same screen (e.g. toggling a setting) keeps the scroll position.
+  if (!sameView) window.scrollTo(0, 0);
   holdWakeLock(name === "memo");
 }
 const sync = () => show(session.phase);
