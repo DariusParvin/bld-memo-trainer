@@ -7,8 +7,8 @@ import { scrambleText } from "./memo.js";
 import { toFacelets, faceletColors } from "../../cube/state.js";
 
 const JOB = {
-  edges: "edges (buffer UR)",
-  corners: "corners (buffer UBL)",
+  edges: "edges (buffer UR, start from sticker <b>B</b> on top)",
+  corners: "corners (buffer UBL, start from sticker <b>A</b> on top)",
 };
 
 export function renderTrace(app) {

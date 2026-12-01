@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { simulate, swapToBuffer, pieceColours, PIECE_TYPES } from "../src/cube/simulate.js";
+import { simulate, swapToBuffer, pieceColours, PIECE_TYPES, otherBufferSticker } from "../src/cube/simulate.js";
 import { trace } from "../src/cube/trace.js";
 import { toFacelets, solvedFacelets, isSolvedFacelets } from "../src/cube/state.js";
 import { generateState, mulberry32, SCOPES } from "../src/cube/generate.js";
@@ -188,4 +188,17 @@ test("corners: a colour-only tracer agrees with the check on every first target"
     const r = simulate(f, { corners: [other] }).sections.corners;
     assert.deepEqual([r.firstError.index, r.firstError.held], [0, want]);
   }
+});
+
+// Regression from a real session: the user traced corners from the buffer's left sticker (E).
+test("corners: letters traced from the wrong buffer sticker fail, and the sticker is named", () => {
+  const f = faceletsFromScramble("B L2 B2 R2 F' R2 B U2 B' R2 D2 F' R' B R2 F' R U'");
+  assert.deepEqual(trace(f).corners, ["B", "I", "C", "M"]); // white on top of the buffer -> B
+  const r = simulate(f, { corners: [..."QFJC"] }).sections.corners;
+  assert.equal(r.solved, false);
+  assert.deepEqual(r.firstError, { index: 0, got: "Q", held: "B", home: false });
+  assert.ok(simulate(f, { corners: [..."QFJC"] }, { cornerBuffer: "E" }).solved);
+  assert.equal(otherBufferSticker(f, "corners", [..."QFJC"]), "E");
+  assert.equal(otherBufferSticker(f, "corners", [..."BICM"]), null); // valid as is
+  assert.equal(otherBufferSticker(f, "corners", [..."BIC"]), null);  // wrong from every sticker
 });

@@ -111,3 +111,21 @@ export function simulate(facelets, letters, opts = {}) {
   }
   return { solved: Object.values(sections).every((s) => s.solved), sections, after: g };
 }
+
+/**
+ * If the letters don't solve from the usual buffer sticker but would from another sticker of
+ * the buffer piece (e.g. corners traced from E, the buffer's left face, instead of A on top),
+ * return that sticker's letter, else null.
+ * @param {number[]} facelets
+ * @param {"edges"|"corners"} section
+ * @param {string[]} letters
+ */
+export function otherBufferSticker(facelets, section, letters, opts = {}) {
+  const opt = PIECE_TYPES[section].bufferOpt;
+  const usual = { ...DEFAULT_BUFFERS, ...opts }[opt];
+  if (simulate(facelets, { [section]: letters }, { [opt]: usual }).solved) return null;
+  for (const b of pieceLetters(section, usual).slice(1)) {
+    if (simulate(facelets, { [section]: letters }, { [opt]: b }).solved) return b;
+  }
+  return null;
+}

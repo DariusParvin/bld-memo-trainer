@@ -5,11 +5,15 @@ import { secs, plural } from "../format.js";
 import { sequence, kindOf } from "../components/sticker.js";
 import { cubeView } from "../components/cubeview.js";
 import { scrambleText } from "./memo.js";
-import { simulate, pieceColours } from "../../cube/simulate.js";
+import { simulate, pieceColours, otherBufferSticker } from "../../cube/simulate.js";
 import { toFacelets, faceletColors } from "../../cube/state.js";
+import { DEFAULT_BUFFERS, faceOfLetter } from "../../cube/scheme.js";
 
 const TITLES = { edges: "edges", corners: "corners" };
 const PIECE = { edges: "edge", corners: "corner" };
+
+const BUFFER_OPT = { edges: "edgeBuffer", corners: "cornerBuffer" };
+const FACE_NAME = { U: "top", D: "bottom", F: "front", B: "back", L: "left", R: "right" };
 
 const pairsText = (letters) => letters.join("").replace(/(..)(?=.)/g, "$1 ");
 
@@ -45,7 +49,15 @@ export function renderTraceResult(app) {
       : `<p class="muted">Nothing typed</p>`;
 
     let note;
-    if (fe) note = `<p class="note bad">${explainError(k, mine, fe)}</p>`;
+    if (fe) {
+      note = `<p class="note bad">${explainError(k, mine, fe)}</p>`;
+      const alt = otherBufferSticker(f, k, mine);
+      if (alt) {
+        const usual = DEFAULT_BUFFERS[BUFFER_OPT[k]];
+        note += `<p class="note">Your letters would work if you read the buffer’s ${FACE_NAME[faceOfLetter(alt)]} sticker (<b>${alt}</b>).
+          The buffer sticker is <b>${usual}</b>, on the ${FACE_NAME[faceOfLetter(usual)]} face: start from the colour there.</p>`;
+      }
+    }
     else if (!mine.length) note = `<p class="note">Already solved: nothing to trace.</p>`;
     else {
       const bits = [];
@@ -89,15 +101,30 @@ export function renderTraceResult(app) {
     <div class="actions sticky"><button type="button" class="go" data-act="next">Next cube</button></div>
   </section>`);
 
-  let view = null;
-  const slot = root.querySelector(".cv-slot");
+  // The cube: as scrambled, and (if the letters don't solve) as left by them.
+  const views = { scrambled: () => cubeView(faceletColors(f), { small: true, hint: "the scrambled cube", label: "The scrambled cube" }) };
   if (!sim.solved) {
     const failed = drill.sections.filter((k) => !sim.sections[k].solved);
     const hl = new Set(failed.flatMap((k) => sim.sections[k].unsolved));
     const left = failed.map((k) => plural(sim.sections[k].unsolvedPieces, PIECE[k])).join(" and ");
-    view = cubeView(faceletColors(sim.after), { highlight: hl, small: true, hint: `after your letters: ${left} still unsolved`, label: "The cube after your letters" });
-    slot.replaceWith(view.el);
-  } else slot.remove();
+    views.after = () => cubeView(faceletColors(sim.after), { highlight: hl, small: true, hint: `after your letters: ${left} still unsolved`, label: "The cube after your letters" });
+  }
+  const box = el(`<div class="card cube-card"><h4>The cube</h4>
+    ${views.after ? `<div class="seg" role="radiogroup" aria-label="Cube shown">
+      <button type="button" role="radio" data-cube="scrambled">Scrambled</button><button type="button" role="radio" data-cube="after">After your letters</button></div>` : ""}
+    <div class="cv-slot"></div></div>`);
+  let view = null;
+  const showCube = (which) => {
+    view = views[which]();
+    box.querySelector(".cv-slot, .cube-stage").replaceWith(view.el);
+    box.querySelectorAll("[data-cube]").forEach((b) => {
+      b.classList.toggle("on", b.dataset.cube === which);
+      b.setAttribute("aria-checked", String(b.dataset.cube === which));
+    });
+  };
+  box.addEventListener("click", (e) => { const b = e.target.closest("[data-cube]"); if (b) showCube(b.dataset.cube); });
+  root.querySelector(".cv-slot").replaceWith(box);
+  showCube(views.after ? "after" : "scrambled");
 
   onActions(root, {
     home: () => app.home(),
