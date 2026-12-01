@@ -64,7 +64,7 @@
 <main>
   <h1>BLD Memo Trainer</h1>
   <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
-  <p class="meta">Status: <strong>v1 ready for implementation</strong> · Last updated 2026‑11‑28 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
+  <p class="meta">Status: <strong>v1 in progress — M1–M4 done, live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑11‑30 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
     <ol>
@@ -282,6 +282,7 @@ localStorage["bld.attempts.v1"] = [ {
     <li><strong>Letters only:</strong> same layouts, letters rendered plain (monospace, dark) instead of tokens; keypad stays coloured.</li>
     <li><strong>One‑at‑a‑time memo:</strong> token about 40% of the screen width; ‹ › buttons beside it (disabled at the ends); the whole item area is a swipe/tap target.</li>
     <li><strong>Layout:</strong> single column, max‑width ~480 px, centred on desktop. Respect safe‑area insets. No horizontal scroll at 360 px wide.</li>
+    <li><strong>Scroll position:</strong> moving to a different screen scrolls to the top; re‑rendering the same screen (e.g. toggling a setting) keeps the scroll position.</li>
     <li><strong>Keyboard:</strong> letters A–X type, <kbd>Backspace</kbd> deletes, <kbd>Space</kbd> ends memo, <kbd>Enter</kbd> = check / next, <kbd>Esc</kbd> = back to home.</li>
     <li><strong>Phone touches:</strong> Screen Wake Lock during memo (feature‑detect), <code>navigator.vibrate(10)</code> on keypress where supported, no zoom on double‑tap for the keypad.</li>
     <li><strong>Theme:</strong> light only in v1.</li>
@@ -352,12 +353,12 @@ test/
   <h2 id="plan">11. Implementation plan (v1)</h2>
   <p>Commit at the end of each milestone; <code>main</code> stays usable.</p>
   <ol>
-    <li><strong>M1 · Engine</strong> — scheme, state, moves, generate, trace + all engine tests green.</li>
-    <li><strong>M2 · Scramble spike</strong> — confirm cubing.js API/CDN works in the browser (and in Node if possible); implement <code>scrambler.js</code> with prefetch; scramble verification test. Record findings in the decision log.</li>
-    <li><strong>M3 · Drill UI</strong> — home, memo, recall, result screens in style B, keypad, keyboard shortcuts, scoring.</li>
-    <li><strong>M4 · Settings, delay</strong> (the memo time limit built here was removed on 2026‑11‑28).</li>
+    <li><strong>M1 · Engine</strong> <span class="tag next">done</span> — scheme, state, moves, generate, trace + all engine tests green.</li>
+    <li><strong>M2 · Scramble spike</strong> <span class="tag next">done</span> — confirm cubing.js API/CDN works in the browser (and in Node if possible); implement <code>scrambler.js</code> with prefetch; scramble verification test. Record findings in the decision log.</li>
+    <li><strong>M3 · Drill UI</strong> <span class="tag next">done</span> — home, memo, recall, result screens in style B, keypad, keyboard shortcuts, scoring.</li>
+    <li><strong>M4 · Settings, delay</strong> <span class="tag next">done</span> (the memo time limit built here was removed on 2026‑11‑28).</li>
     <li><strong>M5 · Stats &amp; history</strong> — persistence, stats screen, export/import.</li>
-    <li><strong>M6 · Polish &amp; deploy</strong> — wake lock, haptics, phone testing, GitHub Pages, README with live link.</li>
+    <li><strong>M6 · Polish &amp; deploy</strong> — wake lock, haptics, phone testing, GitHub Pages, README with live link. <em>Already done: GitHub Pages deploy (from <code>main</code>, root), wake lock, haptics, README with screenshots and live link. Left: real‑phone testing.</em></li>
   </ol>
 
   <!-- ============================================================ -->
@@ -424,6 +425,8 @@ test/
     <li>2026‑11‑28 — Memo time limit removed (setting, session logic, tests); the memo timer only counts up. Recall delay kept.</li>
     <li>2026‑11‑28 — Recall no longer auto‑advances from edges to corners (it leaked the edge count). Explicit Edges / Corners switch + "Corners →" main button; no counts on recall; fixed 30‑letter cap per section.</li>
     <li>2026‑11‑28 — New "One at a time" memo setting (default off): single centred item, "Edges 3 / 11" + progress segments, swipe / tap halves / ‹ › / arrow keys; edges then corners as one sequence; pairs setting ignored there. Attempts store optional <code>itemViewMs</code> (ms per item) for the future heatmap.</li>
+    <li>2026‑11‑28 — Bug fix: toggling a setting re‑rendered the screen and jumped to the top of the page; same‑screen re‑renders now keep the scroll position.</li>
+    <li>2026‑11‑30 — README rewritten as a short, friendly introduction to the live site with screenshots (<code>docs/img/</code>); it no longer links the spec. Spec status updated: M1–M4 done and live on GitHub Pages.</li>
   </ul>
 
   <!-- ============================================================ -->
