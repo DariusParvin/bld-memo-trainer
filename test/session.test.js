@@ -103,7 +103,7 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   assert.equal(a.memoMs, 12345); assert.equal(a.recallMs, 5000);
   assert.equal(a.correct, a.total); assert.ok(a.success);
   assert.equal(a.ts, "2026-11-28T10:00:00.000Z");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false, edgeBuffer: "B", cornerBuffer: "A" });
   assert.ok(!("itemViewMs" in a), "no per-item timing unless one-at-a-time");
   assert.deepEqual(a.memo, { edges: memo.edges.join(""), corners: memo.corners.join("") });
   assert.deepEqual(a.recall, a.memo);
@@ -274,7 +274,7 @@ test("trace mode: the drill records its mode; typing the app's trace is valid", 
   typeAll(session, memo.corners.join(""));
   const a = session.check();
   assert.equal(a.mode, "trace");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace", edgeBuffer: "B", cornerBuffer: "A" });
   assert.ok(a.success);
   assert.equal(a.correct, 2); assert.equal(a.total, 2);
   assert.ok(session.state.result.sim.solved);
@@ -301,4 +301,52 @@ test("normalizeSettings: mode defaults to memo and rejects unknown values", () =
   assert.equal(normalizeSettings({}).mode, "memo");
   assert.equal(normalizeSettings({ mode: "trace" }).mode, "trace");
   assert.equal(normalizeSettings({ mode: "blind" }).mode, "memo");
+});
+
+test("buffer stickers: normalized, used for the app's trace and for checking", async () => {
+  const { trace } = await import("../src/cube/trace.js");
+  const { simulate } = await import("../src/cube/simulate.js");
+  const { toFacelets } = await import("../src/cube/state.js");
+  assert.equal(normalizeSettings({}).cornerBuffer, "A");
+  assert.equal(normalizeSettings({}).edgeBuffer, "B");
+  assert.equal(normalizeSettings({ cornerBuffer: "E", edgeBuffer: "M" }).cornerBuffer, "E");
+  assert.equal(normalizeSettings({ cornerBuffer: "C" }).cornerBuffer, "A", "only stickers of the buffer piece");
+  assert.equal(normalizeSettings({ edgeBuffer: "A" }).edgeBuffer, "B");
+
+  // the memo is traced from the chosen sticker
+  const d = generateDrill({ ...DEFAULT_SETTINGS, cornerBuffer: "E", edgeBuffer: "M" }, mulberry32(5));
+  assert.deepEqual(d.buffers, { edgeBuffer: "M", cornerBuffer: "E" });
+  const f = toFacelets(d.state);
+  assert.deepEqual(d.memo, { edges: trace(f, d.buffers).edges, corners: trace(f, d.buffers).corners });
+
+  // trace mode with buffer E: the E trace passes; the A trace (when different) fails
+  const { session } = mk({ mode: "trace", quiz: "corners", cornerBuffer: "E" });
+  let tried = 0;
+  for (let n = 0; n < 50 && tried < 5; n++) {
+    session.start();
+    const st = toFacelets(session.state.drill.state);
+    const fromA = trace(st).corners, fromE = trace(st, { cornerBuffer: "E" }).corners;
+    assert.deepEqual(session.state.drill.memo.corners, fromE);
+    // skip cubes where the A trace happens to solve from E too (e.g. nothing to trace)
+    if (simulate(st, { corners: fromA }, { cornerBuffer: "E" }).solved) { session.home(); continue; }
+    tried++;
+    session.endMemo();
+    typeAll(session, fromA.join(""));
+    const bad = session.check();
+    assert.equal(bad.success, false, "A trace fails when the buffer sticker is E");
+    assert.equal(bad.settings.cornerBuffer, "E");
+    session.next(); session.endMemo();
+    typeAll(session, session.state.drill.memo.corners.join(""));
+    assert.ok(session.check().success, "E trace passes");
+    session.home();
+  }
+  assert.ok(tried > 0);
+});
+
+test("setSettings regenerates the upcoming drill when a buffer sticker changes", () => {
+  const { session } = mk();
+  const before = session.prepare();
+  session.setSettings({ cornerBuffer: "R" });
+  assert.notEqual(session.upcoming, before);
+  assert.equal(session.upcoming.buffers.cornerBuffer, "R");
 });

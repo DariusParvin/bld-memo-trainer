@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   oneAtATime: false,     // memo shows one item at a time, navigated back and forth
   showScramble: false,
   recallDelayS: 0,       // 0 = off
+  edgeBuffer: "B",       // buffer piece UR; the sticker traced from: B (top) or M (right)
+  cornerBuffer: "A",     // buffer piece UBL; the sticker traced from: A (top), E (left) or R (back)
 });
 
 export const SETTING_OPTIONS = Object.freeze({
@@ -31,6 +33,8 @@ export const SETTING_OPTIONS = Object.freeze({
   oneAtATime: [true, false],
   showScramble: [true, false],
   recallDelayS: [0, 15, 30, 60],
+  edgeBuffer: ["B", "M"],
+  cornerBuffer: ["A", "E", "R"],
 });
 
 // Pre-2026-11-28 settings had presentation: "stickers" | "letters" instead of two toggles.
@@ -70,20 +74,24 @@ export const quizSections = (settings) => {
   return q === "both" ? ["edges", "corners"] : [q];
 };
 
+/** The buffer stickers to trace from: { edgeBuffer, cornerBuffer }. */
+export const buffersOf = (settings) => ({ edgeBuffer: settings.edgeBuffer, cornerBuffer: settings.cornerBuffer });
+
 /**
  * Generate one drill: a random state for the scope, traced; regenerated silently while
  * every quizzed section would be empty.
- * @returns {{state, memo:Record<string,string[]>, parity:boolean, sections:string[]}}
+ * @returns {{state, memo:Record<string,string[]>, parity:boolean, sections:string[], buffers}}
  */
 export function generateDrill(settings, rng = Math.random, maxTries = 1000) {
   const sections = quizSections(settings);
+  const buffers = buffersOf({ ...DEFAULT_SETTINGS, ...settings });
   for (let t = 0; t < maxTries; t++) {
     const state = generateState(settings.scope, rng);
-    const traced = trace(toFacelets(state));
+    const traced = trace(toFacelets(state), buffers);
     const memo = {};
     for (const k of sections) memo[k] = traced[k];
     if (sections.some((k) => memo[k].length > 0)) {
-      return { state, memo, parity: traced.parity, sections };
+      return { state, memo, parity: traced.parity, sections, buffers };
     }
   }
   throw new Error("could not generate a non-empty memo");
@@ -181,13 +189,13 @@ export function createSession({
   // Trace mode: the user's letters are executed on the cube; any answer that solves it passes.
   function checkTrace(memo, recall) {
     const typed = Object.fromEntries(s.drill.sections.map((k) => [k, s.recall[k].slice()]));
-    const sim = simulate(toFacelets(s.drill.state), typed);
+    const sim = simulate(toFacelets(s.drill.state), typed, s.drill.buffers);
     const valid = s.drill.sections.filter((k) => sim.sections[k].solved).length;
     const attempt = {
       id: newId(),
       ts: timestamp(),
       mode: "trace",
-      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace" },
+      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace", ...s.drill.buffers },
       scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
       memo, recall,                       // memo = the app's own trace, for reference
       memoMs: Math.round(s.memoMs),       // time spent tracing
@@ -211,7 +219,8 @@ export function createSession({
     setSettings(next) {
       const prev = cfg;
       cfg = normalizeSettings({ ...cfg, ...next });
-      const affectsDrill = prev.scope !== cfg.scope || effectiveQuiz(prev) !== effectiveQuiz(cfg);
+      const affectsDrill = prev.scope !== cfg.scope || effectiveQuiz(prev) !== effectiveQuiz(cfg)
+        || prev.edgeBuffer !== cfg.edgeBuffer || prev.cornerBuffer !== cfg.cornerBuffer;
       if (affectsDrill && upcoming) makeUpcoming();
       return cfg;
     },
@@ -300,7 +309,7 @@ export function createSession({
       const attempt = {
         id: newId(),
         ts: timestamp(),
-        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime },
+        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime, ...s.drill.buffers },
         scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
         memo, recall,
         memoMs: Math.round(s.memoMs),

@@ -10,6 +10,10 @@ const ROWS = [
     opts: [[false, "Off"], [true, "On"]] },
   { k: "showScramble", label: "Show scramble during memo", hint: "Behind a “Scramble” button (also while tracing). Always shown on the result.",
     opts: [[false, "Off"], [true, "On"]] },
+  { k: "cornerBuffer", label: "Corner buffer sticker", hint: "Buffer UBL. The sticker you trace from: A on top, E on the left, R at the back. Use the one your corner algorithm swaps.",
+    opts: [["A", "A · top"], ["E", "E · left"], ["R", "R · back"]] },
+  { k: "edgeBuffer", label: "Edge buffer sticker", hint: "Buffer UR. B on top or M on the right.",
+    opts: [["B", "B · top"], ["M", "M · right"]] },
   { k: "recallDelayS", label: "Recall delay", hint: "A countdown between memo (or tracing) and typing, like executing a solve.",
     opts: [[0, "Off"], [15, "15s"], [30, "30s"], [60, "60s"]] },
 ];

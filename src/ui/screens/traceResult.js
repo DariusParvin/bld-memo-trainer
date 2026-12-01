@@ -7,13 +7,13 @@ import { cubeView } from "../components/cubeview.js";
 import { scrambleText } from "./memo.js";
 import { simulate, pieceColours, otherBufferSticker } from "../../cube/simulate.js";
 import { toFacelets, faceletColors } from "../../cube/state.js";
-import { DEFAULT_BUFFERS, faceOfLetter } from "../../cube/scheme.js";
+import { faceOfLetter } from "../../cube/scheme.js";
+import { FACE_NAME } from "./trace.js";
 
 const TITLES = { edges: "edges", corners: "corners" };
 const PIECE = { edges: "edge", corners: "corner" };
 
 const BUFFER_OPT = { edges: "edgeBuffer", corners: "cornerBuffer" };
-const FACE_NAME = { U: "top", D: "bottom", F: "front", B: "back", L: "left", R: "right" };
 
 const pairsText = (letters) => letters.join("").replace(/(..)(?=.)/g, "$1 ");
 
@@ -35,7 +35,7 @@ export function renderTraceResult(app) {
   const { drill, result } = session.state;
   const { sim, attempt } = result;
   const f = toFacelets(drill.state);
-  const appSim = simulate(f, drill.memo); // the app's own trace, for its cycle breaks
+  const appSim = simulate(f, drill.memo, drill.buffers); // the app's own trace, for its cycle breaks
   const multi = drill.sections.length > 1;
 
   const sectionCard = (k) => {
@@ -51,11 +51,11 @@ export function renderTraceResult(app) {
     let note;
     if (fe) {
       note = `<p class="note bad">${explainError(k, mine, fe)}</p>`;
-      const alt = otherBufferSticker(f, k, mine);
+      const alt = otherBufferSticker(f, k, mine, drill.buffers);
       if (alt) {
-        const usual = DEFAULT_BUFFERS[BUFFER_OPT[k]];
+        const usual = drill.buffers[BUFFER_OPT[k]];
         note += `<p class="note">Your letters would work if you read the buffer’s ${FACE_NAME[faceOfLetter(alt)]} sticker (<b>${alt}</b>).
-          The buffer sticker is <b>${usual}</b>, on the ${FACE_NAME[faceOfLetter(usual)]} face: start from the colour there.</p>`;
+          Your buffer sticker is set to <b>${usual}</b>, on the ${FACE_NAME[faceOfLetter(usual)]} face. If your algorithm uses ${alt}, change it in Settings.</p>`;
       }
     }
     else if (!mine.length) note = `<p class="note">Already solved: nothing to trace.</p>`;

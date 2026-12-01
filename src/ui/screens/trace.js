@@ -5,10 +5,12 @@ import { clock } from "../format.js";
 import { cubeView } from "../components/cubeview.js";
 import { scrambleText } from "./memo.js";
 import { toFacelets, faceletColors } from "../../cube/state.js";
+import { faceOfLetter } from "../../cube/scheme.js";
 
+export const FACE_NAME = { U: "top", D: "bottom", F: "front", B: "back", L: "left", R: "right" };
 const JOB = {
-  edges: "edges (buffer UR, start from sticker <b>B</b> on top)",
-  corners: "corners (buffer UBL, start from sticker <b>A</b> on top)",
+  edges: (b) => `edges (buffer UR, from sticker <b>${b.edgeBuffer}</b> on the ${FACE_NAME[faceOfLetter(b.edgeBuffer)]})`,
+  corners: (b) => `corners (buffer UBL, from sticker <b>${b.cornerBuffer}</b> on the ${FACE_NAME[faceOfLetter(b.cornerBuffer)]})`,
 };
 
 export function renderTrace(app) {
@@ -24,7 +26,7 @@ export function renderTrace(app) {
     <div class="card scramble" hidden><h4>Scramble</h4><p class="scr">${scrambleText(drill)}</p></div>
     <div class="cv-slot"></div>
     <div class="card job"><h4>Your job</h4>
-      <p>Trace the ${drill.sections.map((k) => JOB[k]).join(" and ")} yourself, as in a real solve, then type your letters.
+      <p>Trace the ${drill.sections.map((k) => JOB[k](drill.buffers)).join(" and ")} yourself, as in a real solve, then type your letters.
       Any valid order passes.</p></div>
     <div class="spacer"></div>
     <div class="actions"><button type="button" class="go" data-act="done">Done tracing</button></div>
