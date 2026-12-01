@@ -169,14 +169,45 @@
   .C .kv b { font: 600 20px ui-monospace, Menlo, monospace; }
   .C .miss { font: 600 16px ui-monospace, Menlo, monospace; margin-top: 14px; color: #8a8b95; }
   .C .miss em { color: #ff5d5d; font-style: normal; } .C .miss strong { color: #39d98a; }
+
+  /* ============ D · TRACING MODE (v4, B style + dark cube stage) ============ */
+  .D .stage { background: radial-gradient(circle at 50% 40%, #2a2f3d, #12151c 70%); border-radius: 18px; margin-top: 12px;
+              height: 250px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .D .stage .hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 11px; color: #8a90a2; }
+  .D .stage .views { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+  .D .stage .views span { background: rgba(255,255,255,.1); color: #dfe3ec; font: 600 11px ui-monospace, Menlo, monospace; padding: 4px 7px; border-radius: 8px; }
+  .D .stage .tabs { position: absolute; top: 8px; left: 8px; display: flex; background: rgba(255,255,255,.1); border-radius: 9px; padding: 2px; }
+  .D .stage .tabs span { color: #aab0c0; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 7px; }
+  .D .stage .tabs .on { background: #fff; color: #121826; }
+  .D .iso { display: block; }
+  .D .iso .s { stroke: #0b0d12; stroke-width: 1.6; stroke-linejoin: round; }
+  .D .iso .hl { stroke: #ff4d4d; stroke-width: 3; }
+  .D .seg2 { display: grid; grid-template-columns: 1fr 1fr; background: #e3e7ef; border-radius: 10px; padding: 3px; margin-top: 10px; }
+  .D .seg2 span { text-align: center; padding: 6px 0; font-size: 13px; font-weight: 600; color: #6b7385; border-radius: 8px; }
+  .D .seg2 .on { background: #fff; color: #121826; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .D .verdictbox { display: flex; gap: 12px; align-items: center; }
+  .D .badge { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 26px -apple-system, sans-serif; color: #fff; flex: 0 0 auto; }
+  .D .badge.ok { background: #1fa34a; } .D .badge.no { background: #d62828; }
+  .D .verdictbox b { font-size: 16px; } .D .verdictbox p { margin: 2px 0 0; font-size: 12px; color: #6b7385; line-height: 1.4; }
+  .D .cmp { font-size: 12px; color: #6b7385; margin: 6px 0 4px; }
+  .D .cmp b { color: #121826; }
+  .D .note { font-size: 12px; background: #f0f5ff; border-radius: 10px; padding: 8px 10px; margin-top: 8px; line-height: 1.4; }
+  .D .note.bad { background: #fff0f0; }
+  .D .res .stick.after { opacity: .35; }
+  .D .res .stick.first { outline: 3px solid #d62828; outline-offset: 1px; }
+  .D .res .stick.brk { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f5fd6; }
+  .D .smallstage { height: 140px; }
+  .D .card { margin-top: 9px; padding: 11px 12px; }
+  .D .kp span { height: 26px; }
+  .D .typed { min-height: 0; }
 </style>
 </head>
 <body>
 <div class="page">
   <h1>Design mockups</h1>
-  <p class="intro">Three visual directions for the v1 memo drill, each shown across the four core screens: <strong>Setup → Memo → Recall → Result</strong>. Phone‑first (rows scroll sideways on narrow screens). Same sample data throughout: edges <code>AL JF WT CX NP H</code> (11 → parity), corners <code>DK SG PW</code>. Mix and match freely — e.g. B's keypad with A's layout.</p>
+  <p class="intro">Three visual directions for the v1 memo drill (A–C), plus D, a sketch of the later tracing mode, each shown across the four core screens: <strong>Setup → Memo → Recall → Result</strong>. Phone‑first (rows scroll sideways on narrow screens). Same sample data throughout: edges <code>AL JF WT CX NP H</code> (11 → parity), corners <code>DK SG PW</code>. Mix and match freely — e.g. B's keypad with A's layout.</p>
   <p class="intro"><strong>Decision (2026‑11‑27):</strong> B is the v1 default style. C inspires the later expert mode (3D cube) and per‑pair timing. A is not pursued.</p>
-  <div class="jump"><a href="#A">A · Paper</a><a href="#B">B · Stickers</a><a href="#C">C · Night Focus</a><a href="#common">Shared ideas</a></div>
+  <div class="jump"><a href="#A">A · Paper</a><a href="#B">B · Stickers</a><a href="#C">C · Night Focus</a><a href="#D">D · Tracing (v4)</a><a href="#common">Shared ideas</a></div>
 
   <!-- ===================== A ===================== -->
   <section class="version A" id="A">
@@ -380,6 +411,81 @@
     </div>
   </section>
 
+  <!-- ===================== D ===================== -->
+  <section class="version B D" id="D">
+    <div class="vhead"><span class="kicker">Version D · roadmap v4</span><h2>Tracing mode — read the cube, any valid answer passes</h2><span class="verdict later">Later · v4</span></div>
+    <p class="vnote">The expert mode. No memo is shown: you get a scrambled cube to spin (3D, or a flat net), trace it yourself and type your letters. The app doesn't compare against <em>its</em> trace. It <strong>executes your letters</strong> as Old Pochmann swaps and checks that the cube ends solved. Any cycle break, any sticker choice and any order that solves is a pass. B's look, with a dark stage for the cube (a nod to C).</p>
+    <div class="row">
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t">0:21.7</span><span class="pill">Scramble</span></div>
+        <div class="stage">
+          <div class="tabs"><span class="on">3D</span><span>Net</span></div>
+          <div class="views"><span>y</span><span>x2</span><span>⟲</span></div>
+          <div class="iso" data-size="190"
+               data-u="RBUULDFBF" data-f="DRLUFBRUB" data-r="ULFDRFLDU"></div>
+          <div class="hint">drag to rotate · double‑tap to reset</div>
+        </div>
+        <div class="card" style="font-size:12px;color:#6b7385;line-height:1.45"><h4>Your job</h4>Trace edges (buffer UR) and corners (buffer UBL) in your head, the way you would in a real solve. Nothing is memorised for you.</div>
+        <div class="spacer"></div>
+        <div class="go">Done tracing</div>
+      </div></div><figcaption>Trace — spin the cube</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px;color:#6b7385">Your letters</span><span class="pill">⌫</span></div>
+        <div class="seg2"><span>Edges</span><span class="on">Corners</span></div>
+        <div class="card"><h4>Edges</h4>
+          <div class="typed"><i class="stick">A</i><i class="stick">L</i><i class="stick">J</i><i class="stick">F</i><i class="stick">W</i><i class="stick">T</i><i class="stick">Q</i><i class="stick">X</i><i class="stick">N</i><i class="stick">P</i><i class="stick">H</i></div>
+        </div>
+        <div class="card" style="outline:2px solid #1f5fd6"><h4>Corners</h4><div class="typed"><i class="stick">D</i><i class="stick">K</i><i class="stick">S</i><i class="stick empty"></i></div></div>
+        <div class="spacer"></div>
+        <div class="kp kp-face" style="grid-template-columns: repeat(4,1fr)"></div>
+        <div class="go" style="margin-top:8px;padding:12px">Check</div>
+      </div></div><figcaption>Enter — same keypad as recall</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill">Replay</span></div>
+        <div class="card"><div class="verdictbox"><div class="badge ok">✓</div><div><b>Valid, solves it</b><p>Trace 41.3s · parity</p></div></div>
+          <div class="note">New edge cycle at <b>Q</b> where the app used <b>C</b>. Both work, same length.</div>
+        </div>
+        <div class="card res"><h4>Your edges</h4>
+          <div class="pairrow"><div class="pair"><i class="stick">A</i><i class="stick">L</i></div><div class="pair"><i class="stick">J</i><i class="stick">F</i></div><div class="pair"><i class="stick">W</i><i class="stick">T</i></div><div class="pair"><i class="stick brk">Q</i><i class="stick">X</i></div><div class="pair"><i class="stick">N</i><i class="stick">P</i></div><div class="pair"><i class="stick">H</i></div></div>
+          <div class="cmp">One shortest trace: <b>AL JF WT CX NP H</b></div>
+        </div>
+        <div class="card res"><h4>Your corners</h4>
+          <div class="pairrow"><div class="pair"><i class="stick">D</i><i class="stick">K</i></div><div class="pair"><i class="stick">S</i><i class="stick">G</i></div><div class="pair"><i class="stick">P</i><i class="stick">W</i></div></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="go">Next cube</div>
+      </div></div><figcaption>Result — valid, different from the app</figcaption></figure>
+
+      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sb"></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill">Replay</span></div>
+        <div class="card"><div class="verdictbox"><div class="badge no">✕</div><div><b>Doesn't solve</b><p>Edges go wrong at letter 5. Corners are fine.</p></div></div>
+          <div class="note bad">After <b>AL JF</b> the buffer holds the yellow–red edge, so the next target is <b>V</b>. You wrote <b>W</b>.</div>
+        </div>
+        <div class="card res"><h4>Your edges</h4>
+          <div class="pairrow"><div class="pair"><i class="stick">A</i><i class="stick">L</i></div><div class="pair"><i class="stick">J</i><i class="stick">F</i></div><div class="pair"><i class="stick first">W</i><i class="stick after">T</i></div><div class="pair"><i class="stick after">C</i><i class="stick after">X</i></div><div class="pair"><i class="stick after">N</i><i class="stick after">P</i></div></div>
+        </div>
+        <div class="stage smallstage">
+          <div class="iso" data-size="120" data-u="UUUUUUUUU" data-f="FFFFFFFFF" data-r="RRRRRRRRR"
+               data-swap="u5:F,r1:U,u7:F,f1:R,f5:R,r3:U" data-hl="u5,r1,u7,f1,f5,r3"></div>
+          <div class="hint">after your letters: 3 edges still unsolved</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="go">Next cube</div>
+      </div></div><figcaption>Result — first wrong letter pinpointed</figcaption></figure>
+    </div>
+    <div class="pc">
+      <div><b>How the check works</b><ul><li>Each letter = swap the buffer piece with that sticker's piece (as the tracer's property test already does)</li><li><b>Pass</b> = every piece solved and oriented at the end</li><li>Different cycle breaks, sticker choices or orders all pass</li></ul></div>
+      <div><b>Feedback</b><ul><li>First letter that breaks the strict rule (not the buffer's target, and not a legal cycle break)</li><li>Leftover unsolved pieces shown on the cube</li><li>Length vs the shortest trace; valid‑but‑long gets a nudge, not a fail</li></ul></div>
+      <div><b>Open questions</b><ul><li>Parity convention (default: pure swaps, edges and corners checked separately)</li><li>3D drag on a phone vs a flat net; ship both behind a tab?</li></ul></div>
+    </div>
+  </section>
+
   <section class="version" id="common">
     <div class="vhead"><span class="kicker">Across all versions</span><h2>Shared ideas to decide on</h2></div>
     <div class="pc" style="margin-top:12px">
@@ -416,6 +522,32 @@
       el.appendChild(s);
     }
     net.appendChild(el);
+  });
+
+  // Isometric cubes for D: data-u/f/r = 9 face letters each (reading order as seen on the face).
+  const COL = { U: "#ffffff", L: "#ff8a1f", F: "#1fa34a", R: "#d62828", B: "#1f5fd6", D: "#ffd500" };
+  document.querySelectorAll(".iso").forEach(box => {
+    const S = +box.dataset.size, a = S * 0.46, c30 = Math.cos(Math.PI / 6), s30 = 0.5;
+    const C = [S / 2, S / 2], r = [c30 * a, -s30 * a], l = [-c30 * a, -s30 * a], d = [0, a];
+    const faces = { u: box.dataset.u.split(""), f: box.dataset.f.split(""), r: box.dataset.r.split("") };
+    (box.dataset.swap || "").split(",").filter(Boolean).forEach(x => { const [k, v] = x.split(":"); faces[k[0]][+k.slice(1)] = v; });
+    const hl = new Set((box.dataset.hl || "").split(",").filter(Boolean));
+    const P = (A, B, x, y) => [C[0] + A[0] * x / 3 + B[0] * y / 3, C[1] + A[1] * x / 3 + B[1] * y / 3];
+    const quad = (A, B, x, y, col, cls) => {
+      const g = 0.08, pts = [[x + g, y + g], [x + 1 - g, y + g], [x + 1 - g, y + 1 - g], [x + g, y + 1 - g]].map(([p, q]) => P(A, B, p, q).join(",")).join(" ");
+      return `<polygon class="s ${cls}" points="${pts}" fill="${col}"/>`;
+    };
+    const body = [C, P(l, [0,0], 3, 0), P(l, r, 3, 3), P(r, [0,0], 3, 0), P(r, d, 3, 3), P(d, [0,0], 3, 0), P(l, d, 3, 3)];
+    let svg = `<polygon points="${[C, P(l,[0,0],3,0), P(l,r,3,3), P(r,[0,0],3,0)].map(p=>p.join(",")).join(" ")}" fill="#0b0d12"/>`;
+    svg += `<polygon points="${[C, P(l,[0,0],3,0), P(l,d,3,3), P(d,[0,0],3,0)].map(p=>p.join(",")).join(" ")}" fill="#0b0d12"/>`;
+    svg += `<polygon points="${[C, P(r,[0,0],3,0), P(r,d,3,3), P(d,[0,0],3,0)].map(p=>p.join(",")).join(" ")}" fill="#0b0d12"/>`;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const n = i * 3 + j;
+      svg += quad(l, r, 2 - j, 2 - i, COL[faces.u[n]], hl.has("u" + n) ? "hl" : "");   // U: row 0 = back
+      svg += quad(l, d, 2 - j, i, COL[faces.f[n]], hl.has("f" + n) ? "hl" : "");       // F: col 2 touches R
+      svg += quad(r, d, j, i, COL[faces.r[n]], hl.has("r" + n) ? "hl" : "");           // R: col 0 touches F
+    }
+    box.innerHTML = `<svg class="iso" width="${S}" height="${S * 1.05}" viewBox="0 ${-S * 0.02} ${S} ${S * 1.05}">${svg}</svg>`;
   });
 </script>
 </body>

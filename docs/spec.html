@@ -64,7 +64,7 @@
 <main>
   <h1>BLD Memo Trainer</h1>
   <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
-  <p class="meta">Status: <strong>v1 in progress — M1–M4 done, live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑11‑30 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
+  <p class="meta">Status: <strong>v1 in progress — M1–M4 done, live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑12‑01 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
     <ol>
@@ -119,7 +119,7 @@
     <tr><td>1 · Letters</td><td>Letters on, colours off: plain letters <code>AL JF WT</code></td><td>Pure memory</td><td>v1</td></tr>
     <tr><td>2 · Colours + letters</td><td>Both on: the colour token (below) with its letter on the front sticker</td><td>Memory + where letters live</td><td>v1</td></tr>
     <tr><td>3 · Colours only <em>(default)</em></td><td>Colours on, letters off. Colour token: the sticker as the front square in its <strong>primary</strong> colour (its face), with the piece's other sticker(s) as <strong>secondary</strong> colours in trapezoids attached to it, as if the piece were seen from above‑right. Edges: 1 trapezoid (top). Corners: <strong>2</strong> trapezoids, top and right (one colour alone is ambiguous — e.g. white+blue is both corner A and B). Layout rule: turn the view so the sticker sits at the top‑right of its face; the neighbour above goes on top, the neighbour to the right on the side (in the engine's corner sticker order: side = next sticker, top = the one after). So a sticker always looks the same, and every one of the 24 corner and 24 edge tokens is distinct.</td><td>Sticker → letter lookup (as when tracing) + memory</td><td>v1</td></tr>
-    <tr><td>4 · Cube <em>(expert)</em></td><td>A 3D scrambled cube you drag to inspect (cubing.js <code>&lt;twisty-player&gt;</code>); optionally C‑style dark "focus" look</td><td>Full real memo: trace + letter + remember</td><td>v4</td></tr>
+    <tr><td>4 · Cube <em>(expert)</em></td><td>A 3D scrambled cube you drag to inspect (cubing.js <code>&lt;twisty-player&gt;</code>) or a flat net; you trace it yourself. Your letters are checked for <strong>validity</strong> (they solve the cube), not matched to one sequence — see roadmap v4 and mockup D</td><td>Full real memo: trace + letter + remember</td><td>v4</td></tr>
   </table>
   </div>
 
@@ -289,7 +289,7 @@ localStorage["bld.attempts.v1"] = [ {
   </ul>
 
   <h3 id="mockups">Mockups</h3>
-  <p>Embedded below from <a href="mockups.html"><code>docs/mockups.html</code></a> (open it directly for full width). <strong>Version B is the v1 reference</strong>; C informs the later expert mode; A is not pursued. Rows scroll sideways.</p>
+  <p>Embedded below from <a href="mockups.html"><code>docs/mockups.html</code></a> (open it directly for full width). <strong>Version B is the v1 reference</strong>; C informs the later expert mode; A is not pursued; <a href="mockups.html#D">D</a> sketches the v4 tracing mode. Rows scroll sideways.</p>
   <div class="mockframe"><iframe src="mockups.html#B" title="Design mockups" loading="lazy"></iframe></div>
 
   <!-- ============================================================ -->
@@ -389,8 +389,12 @@ test/
     <h3>v4 · Expert mode: 3D cube <span class="tag later">Later</span></h3>
     <p class="value">Ladder level 4 — read the real cube, not a pre‑digested memo.</p>
     <ul>
-      <li>Draggable 3D scrambled cube (cubing.js <code>&lt;twisty-player&gt;</code>), dark focus theme inspired by mockup C.</li>
-      <li>User traces and types memo; app pinpoints the first mistake.</li>
+      <li>Draggable 3D scrambled cube (cubing.js <code>&lt;twisty-player&gt;</code>) on a dark stage inspired by mockup C, with a flat‑net tab as a fallback. No memo is shown. See <a href="mockups.html#D">mockup D</a>.</li>
+      <li>The user traces and types their letters on the same keypad and Edges / Corners switch as recall.</li>
+      <li><strong>Checked for validity, not matched.</strong> There's no single right answer: the app <em>executes</em> the user's letters on the scrambled state (each letter = swap the buffer piece with that sticker's piece, exactly as the tracer property test in §10 does) and passes the attempt if every piece ends solved and oriented. So any valid choice passes: which piece to break into, which sticker of it to shoot to, how flips and twists are handled, and edges before or after corners.</li>
+      <li><strong>Feedback:</strong> ✓ / ✕; the first letter that breaks the strict Old Pochmann rule (each letter must be the sticker the buffer currently holds, or — when the buffer holds its own piece — a cycle break into an unsolved piece); what the buffer held at that point ("the buffer holds the yellow–red edge, so the next target is V"); the pieces still unsolved after all letters, highlighted on the cube; length compared with the shortest trace. A valid but longer answer (extra cycle breaks, redundant swaps) passes with a nudge.</li>
+      <li>Engine: <code>simulate(facelets, {edges, corners}) → { solved, edges: {solved, firstError, unsolved[]}, corners: {…} }</code>, DOM‑free and tested. Tests: the app's own trace always validates; traces with randomly chosen alternative cycle breaks validate; a single changed, dropped or swapped letter fails, with <code>firstError</code> at the right index.</li>
+      <li><strong>Open question — parity convention.</strong> Default: pure swaps, edges and corners checked independently (the edge/corner parity always agrees when both solve). Methods where the parity algorithm changes what you write (e.g. tracing corners with two pieces pre‑swapped) become a setting, decided when v4 starts.</li>
     </ul>
   </div>
   <div class="phase">
@@ -427,6 +431,7 @@ test/
     <li>2026‑11‑28 — New "One at a time" memo setting (default off): single centred item, "Edges 3 / 11" + progress segments, swipe / tap halves / ‹ › / arrow keys; edges then corners as one sequence; pairs setting ignored there. Attempts store optional <code>itemViewMs</code> (ms per item) for the future heatmap.</li>
     <li>2026‑11‑28 — Bug fix: toggling a setting re‑rendered the screen and jumped to the top of the page; same‑screen re‑renders now keep the scroll position.</li>
     <li>2026‑11‑30 — README rewritten as a short, friendly introduction to the live site with screenshots (<code>docs/img/</code>); it no longer links the spec. Spec status updated: M1–M4 done and live on GitHub Pages.</li>
+    <li>2026‑12‑01 — v4 tracing mode checks answers for <em>validity</em> (the letters solve the cube) instead of matching one sequence, so any valid cycle break, sticker choice or order passes. The first rule‑breaking letter is pinpointed. Mockup D added. Parity convention is an open question.</li>
   </ul>
 
   <!-- ============================================================ -->
