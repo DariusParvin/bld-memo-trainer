@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>body{background:#fff;padding:20px} .row{display:flex;gap:20px;flex-wrap:wrap} .row>div{width:240px}</style>
+<p id="t"></p>
+<div class="row" id="r"></div>
+<script type="module">
+import { faceletsFromScramble } from "../src/cube/moves.js";
+import { faceletColors } from "../src/cube/state.js";
+import { createCube3d } from "../src/ui/components/cube3d.js";
+const alg = new URLSearchParams(location.search).get("alg") ?? "B";
+document.getElementById("t").textContent = alg;
+const c = faceletColors(faceletsFromScramble(alg));
+for (const n of [0, 1, 2]) {
+  const d = document.createElement("div"); d.className = "cube-stage";
+  const cube = createCube3d(c); cube.turnY(n);
+  cube.el.querySelector(".c3-rot").style.transition = "none";
+  d.append(cube.el); document.getElementById("r").append(d);
+}
+</script>

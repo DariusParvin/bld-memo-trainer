@@ -62,7 +62,7 @@ export function createCube3d(colours, { highlight = null, label = "Scrambled cub
   const api = {
     el: wrap,
     bindDrag,
-    turnY(dir = 1) { v.turn += 90 * dir; apply(); },
+    turnY(dir = 1) { v.turn -= 90 * dir; apply(); }, // y: R comes to the front
     flipX() { v.flip = v.flip ? 0 : 180; apply(); },
     nudge(dx, dy) { v.ay += dx; v.ax = Math.max(-90, Math.min(90, v.ax + dy)); apply(); },
     reset() { Object.assign(v, HOME); apply(); },

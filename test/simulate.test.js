@@ -135,3 +135,57 @@ test("pieceColours names the sticker's colour first", () => {
   assert.equal(pieceColours("edges", "B"), "white–red");
   assert.equal(pieceColours("corners", "A").split("–")[0], "white");
 });
+
+// ---- corners, checked against a real cube (regression: "I wrote I, it wanted D") ----
+// Hand-reasoned on a physical cube (white U, green F), buffer UBL (A):
+//   U  : the UFL corner moves to UBL with its white sticker on top    -> first target D
+//   L' : the UFL corner moves to UBL with its green sticker on top    -> first target I
+// D and I are the same piece, so the check must tell them apart by the sticker on top.
+test("corners: the first target is the sticker on top of the buffer (D vs I)", () => {
+  const up = faceletsFromScramble("U");
+  assert.deepEqual(trace(up).corners, ["D", "C", "B"]);
+  assert.ok(simulate(up, { corners: ["D", "C", "B"] }).solved);
+  const wrong = simulate(up, { corners: ["I", "C", "B"] }).sections.corners;
+  assert.equal(wrong.solved, false);
+  assert.deepEqual(wrong.firstError, { index: 0, got: "I", held: "D", home: false });
+
+  const lp = faceletsFromScramble("L'");
+  assert.deepEqual(trace(lp).corners, ["I", "U", "S"]);
+  assert.ok(simulate(lp, { corners: ["I", "U", "S"] }).solved);
+  const wrong2 = simulate(lp, { corners: ["D", "U", "S"] }).sections.corners;
+  assert.equal(wrong2.solved, false);
+  assert.deepEqual(wrong2.firstError, { index: 0, got: "D", held: "I", home: false });
+});
+
+test("corners: a cycle break may start on any sticker of an unsolved corner", () => {
+  // U2: UBL<->UFR and UBR<->UFL swap, white side up. The buffer cycle is just C; UBR/UFL are a
+  // separate 2-cycle: break into either piece on any sticker, then close on that same sticker.
+  const f = faceletsFromScramble("U2");
+  assert.deepEqual(trace(f).corners, ["C", "B", "D", "B"]);
+  for (const ans of ["CBDB", "CDBD", "CQIQ", "CIQI", "CNFN", "CFNF"]) assert.ok(simulate(f, { corners: [...ans] }).solved, ans);
+  // missing the closing letter, closing on another sticker (twists it), wrong partner sticker
+  for (const ans of ["CBD", "CBDQ", "CINI"]) assert.equal(simulate(f, { corners: [...ans] }).solved, false, ans);
+});
+
+test("corners: a colour-only tracer agrees with the check on every first target", () => {
+  // Independent of the letter tables: read the colours at the buffer slot, find the home
+  // corner with those colours, and take its sticker on the face whose colour is on top.
+  const SLOTS = [["U0", "L0", "B2"], ["U2", "B0", "R2"], ["U8", "R0", "F2"], ["U6", "F0", "L2"],
+    ["D0", "L8", "F6"], ["D2", "F8", "R6"], ["D8", "R8", "B6"], ["D6", "B8", "L6"]];
+  const FACES = "ULFRBD";
+  const idx = (s) => FACES.indexOf(s[0]) * 9 + Number(s[1]);
+  const letter = (s) => "ABCDEFGHIJKLMNOPQRSTUVWX"[FACES.indexOf(s[0]) * 4 + [0, 2, 8, 6].indexOf(Number(s[1]))];
+  const colour = (f, s) => FACES[Math.floor(f[idx(s)] / 9)];
+  const rng = mulberry32(2024);
+  for (let n = 0; n < 500; n++) {
+    const f = toFacelets(generateState("full", rng));
+    const top = SLOTS[0].map((s) => colour(f, s));
+    const home = SLOTS.find((slot) => slot.every((s) => top.includes(s[0])));
+    if (home === SLOTS[0]) continue; // buffer piece at home: any cycle break
+    const want = letter(home.find((s) => s[0] === top[0]));
+    const other = home.map(letter).find((l) => l !== want);
+    assert.equal(trace(f).corners[0], want);
+    const r = simulate(f, { corners: [other] }).sections.corners;
+    assert.deepEqual([r.firstError.index, r.firstError.held], [0, want]);
+  }
+});
