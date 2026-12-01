@@ -64,7 +64,7 @@
 <main>
   <h1>BLD Memo Trainer</h1>
   <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
-  <p class="meta">Status: <strong>v1 in progress — M1–M4 done, live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑12‑01 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
+  <p class="meta">Status: <strong>v1 in progress — M1–M4 done, plus tracing mode (v4); live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑12‑01 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
     <ol>
@@ -119,7 +119,7 @@
     <tr><td>1 · Letters</td><td>Letters on, colours off: plain letters <code>AL JF WT</code></td><td>Pure memory</td><td>v1</td></tr>
     <tr><td>2 · Colours + letters</td><td>Both on: the colour token (below) with its letter on the front sticker</td><td>Memory + where letters live</td><td>v1</td></tr>
     <tr><td>3 · Colours only <em>(default)</em></td><td>Colours on, letters off. Colour token: the sticker as the front square in its <strong>primary</strong> colour (its face), with the piece's other sticker(s) as <strong>secondary</strong> colours in trapezoids attached to it, as if the piece were seen from above‑right. Edges: 1 trapezoid (top). Corners: <strong>2</strong> trapezoids, top and right (one colour alone is ambiguous — e.g. white+blue is both corner A and B). Layout rule: turn the view so the sticker sits at the top‑right of its face; the neighbour above goes on top, the neighbour to the right on the side (in the engine's corner sticker order: side = next sticker, top = the one after). So a sticker always looks the same, and every one of the 24 corner and 24 edge tokens is distinct.</td><td>Sticker → letter lookup (as when tracing) + memory</td><td>v1</td></tr>
-    <tr><td>4 · Cube <em>(expert)</em></td><td>A 3D scrambled cube you drag to inspect (cubing.js <code>&lt;twisty-player&gt;</code>) or a flat net; you trace it yourself. Your letters are checked for <strong>validity</strong> (they solve the cube), not matched to one sequence — see roadmap v4 and mockup D</td><td>Full real memo: trace + letter + remember</td><td>v4</td></tr>
+    <tr><td>4 · Cube <em>(tracing mode)</em></td><td>A scrambled cube to inspect: 3D (drag to rotate) or a flat net. You trace it yourself. Your letters are checked for <strong>validity</strong> (they solve the cube), not matched to one sequence — see §6 "Tracing mode" and mockup D</td><td>Full real memo: trace + letter + remember</td><td>Built (2026‑12‑01)</td></tr>
   </table>
   </div>
 
@@ -172,12 +172,13 @@
     <tr><td>Generation</td><td>Realistic from day one: random valid state → trace</td></tr>
     <tr><td>Scramble notation</td><td>Yes, in v1 (solve state with cubing.js, invert)</td></tr>
     <tr><td>Layer training</td><td>v1: scramble only one layer's pieces (U / E / D). Filtered drills = nice to have.</td></tr>
-    <tr><td>Default visual style</td><td><strong>Mockup B "Stickers"</strong> (<code>docs/mockups.html#B</code>). C's dark focus look inspires the later expert mode. Memo items use the colour tokens of §3 (since 2026‑11‑28).</td></tr>
+    <tr><td>Default visual style</td><td><strong>Mockup B "Stickers"</strong> (<code>docs/mockups.html#B</code>); tracing mode follows mockup D (same style, dark cube stage). Memo items use the colour tokens of §3 (since 2026‑11‑28).</td></tr>
     <tr><td>Memo timing</td><td>Free: the memo timer only counts up (no time limit)</td></tr>
     <tr><td>Memo display</td><td>Colours only by default; letters and colours are independent toggles (§3). Optional one‑at‑a‑time memo.</td></tr>
     <tr><td>Devices</td><td>Phone first; desktop supported (centred column, keyboard)</td></tr>
     <tr><td>Recall input</td><td>Custom on‑screen keypad arranged by face (6 rows × 4); physical keyboard also works</td></tr>
     <tr><td>Hosting</td><td>GitHub Pages, public repo</td></tr>
+    <tr><td>Modes</td><td><strong>Memo drill</strong> (memorise the app's trace) and <strong>Trace the cube</strong> (trace a scrambled cube yourself; any valid answer passes). Chosen on home, persisted; switching never changes the other mode's settings.</td></tr>
   </table>
 
   <!-- ============================================================ -->
@@ -187,7 +188,8 @@
   <h3>Settings (persisted)</h3>
   <table>
     <tr><th>Setting</th><th>Options</th><th>Default</th></tr>
-    <tr><td>Quiz on</td><td>Edges + corners · Edges · Corners</td><td>Edges + corners</td></tr>
+    <tr><td>Mode</td><td>Memo drill · Trace the cube (segmented control on home)</td><td>Memo drill</td></tr>
+    <tr><td>Quiz on</td><td>Edges + corners · Edges · Corners (labelled "Trace" in tracing mode)</td><td>Edges + corners</td></tr>
     <tr><td>Scramble scope</td><td>Full cube · U layer · E slice · D layer</td><td>Full cube</td></tr>
     <tr><td>Show colours</td><td>on/off (colour tokens, §3); can't be off while letters is off</td><td>on</td></tr>
     <tr><td>Show letters</td><td>on/off; can't be off while colours is off</td><td>off</td></tr>
@@ -209,6 +211,20 @@
     <li><strong>Stats</strong> — reachable from home: averages and history list (see below).</li>
   </ol>
   <p>If a memo comes out empty for the quizzed pieces (rare, e.g. solved E slice), regenerate silently.</p>
+
+  <h3 id="tracing">Tracing mode</h3>
+  <p>Mockup D. Same scope / quiz settings, scramble, recall delay and keypad as the memo drill; colours / letters / pairs only style the typed letters; one‑at‑a‑time doesn't apply. The drill records its mode when it starts.</p>
+  <ol>
+    <li><strong>Trace</strong> — timer, the scrambled cube on a dark stage: <em>3D</em> (CSS 3D, drawn from the facelet model; drag to rotate, double‑tap or ⟲ to reset to white top / green front, <code>y</code> quarter turn, <code>x2</code> flip; arrow keys / <kbd>Y</kbd> / <kbd>X</kbd> on desktop) or <em>Net</em> (flat net in the cube's colours). The chosen tab is remembered for the session. "Your job" card; "Done tracing" (or <kbd>Space</kbd> / <kbd>Enter</kbd>). Wake lock held. The cube is not shown again until the result.</li>
+    <li><strong>Your letters</strong> — the recall screen titled "Your letters" (same Edges / Corners switch, keypad, cap).</li>
+    <li><strong>Result</strong> — ✓ "Valid, solves it" / ✕ "Doesn't solve", trace and typing times, per‑section ✓ / ✕. Per section: your letters, cycle breaks outlined, and a note:
+      <ul>
+        <li>valid: "Exactly the app's trace", or your cycle breaks vs the app's ("Both work"), and length vs the app's trace; a valid answer with a non‑standard step (e.g. a redundant swap) is flagged;</li>
+        <li>invalid: the first wrong letter outlined, later letters faded, and why — "After <b>AL JF</b>, the buffer holds the yellow–red edge, so the next target is <b>V</b>. You wrote <b>W</b>." (or: the buffer piece is home so a new cycle must start at an unsolved piece; or you stopped early).</li>
+      </ul>
+      The app's own trace is shown for reference. If invalid, the cube as left by your letters (3D / Net), unsolved pieces outlined and the rest dimmed. Scramble. "Next cube".</li>
+  </ol>
+  <p><strong>Checking:</strong> the letters are executed on the scrambled state with <code>simulate()</code> (§7); pass = every piece of the traced types solved and oriented. Any cycle break, sticker choice, flip/twist handling and edges/corners order passes. A step is "standard" if it's the letter the buffer currently holds, or — with the buffer piece home — a cycle break into an unsolved piece; the first non‑standard step of an unsolved section is the reported error. Parity: pure swaps, edges and corners checked independently (a parity‑convention setting can come later). Home's "Today" card shows the current mode's stats (tracing: cubes, % valid, average trace time).</p>
 
   <h3>Scoring</h3>
   <ul>
@@ -258,8 +274,13 @@
     <li>Performance: generation of the memo is instant and local; scramble solving runs async (worker) and is pre‑computed for the <em>next</em> drill. If not ready yet, the memo still shows and the scramble fills in when available.</li>
   </ul>
 
+  <h3>Tracing check</h3>
+  <ul>
+    <li><code>simulate(facelets, { edges?, corners? }) → { solved, sections: { edges: { solved, steps[], firstError, unusual, unsolved[], unsolvedPieces }, … }, after }</code> in <code>src/cube/simulate.js</code>. Each letter = the same physical swap as the tracer property test. <code>steps[i]</code> ∈ target · break · off · solved · buffer; <code>firstError = { index, got, held, home }</code> (<code>got: null</code> = ran out of letters); <code>after</code> = facelets once the letters ran.</li>
+  </ul>
+
   <h3>Storage schema (v1)</h3>
-<pre><code>localStorage["bld.settings.v1"] = { quiz, scope, colours, letters, pairs, oneAtATime, showScramble, recallDelayS }
+<pre><code>localStorage["bld.settings.v1"] = { mode, quiz, scope, colours, letters, pairs, oneAtATime, showScramble, recallDelayS }
 localStorage["bld.attempts.v1"] = [ {
   id, ts,                         // ISO timestamp
   settings: { quiz, scope, colours, letters, oneAtATime },  // before 2026‑11‑28: { quiz, scope, presentation }
@@ -270,7 +291,14 @@ localStorage["bld.attempts.v1"] = [ {
   correct, total, success,
   itemViewMs?                     // optional, one‑at‑a‑time memo only: ms spent on each memo item,
                                   // indexed edges then corners (sums to memoMs)
-} ]</code></pre>
+} ]
+// Tracing‑mode attempts (no mode field = memo drill):
+{ id, ts, mode: "trace", settings: { quiz, scope, mode: "trace" }, scramble,
+  memo,                           // the app's own trace (reference)
+  recall,                         // the user's letters
+  memoMs,                         // time spent tracing
+  recallMs, correct, total,       // correct / total = sections that solve / sections traced
+  success }                       // the letters solve the cube</code></pre>
   <p>Versioned keys; a future schema bump migrates or ignores old data, never crashes. Settings saved before 2026‑11‑28 migrate on load: <code>presentation: "stickers"</code> → colours + letters on, <code>"letters"</code> → letters only; <code>timeLimitS</code> is dropped. A malformed optional field (e.g. <code>itemViewMs</code>) is dropped rather than discarding the attempt.</p>
 
   <!-- ============================================================ -->
@@ -289,7 +317,7 @@ localStorage["bld.attempts.v1"] = [ {
   </ul>
 
   <h3 id="mockups">Mockups</h3>
-  <p>Embedded below from <a href="mockups.html"><code>docs/mockups.html</code></a> (open it directly for full width). <strong>Version B is the v1 reference</strong>; C informs the later expert mode; A is not pursued; <a href="mockups.html#D">D</a> sketches the v4 tracing mode. Rows scroll sideways.</p>
+  <p>Embedded below from <a href="mockups.html"><code>docs/mockups.html</code></a> (open it directly for full width): <strong>B</strong>, the memo drill, and <a href="mockups.html#D"><strong>D</strong></a>, tracing mode. Rows scroll sideways.</p>
   <div class="mockframe"><iframe src="mockups.html#B" title="Design mockups" loading="lazy"></iframe></div>
 
   <!-- ============================================================ -->
@@ -310,14 +338,15 @@ src/
     moves.js           facelet move engine (U D L R F B, ', 2)
     generate.js        random valid state per scope, seedable RNG
     trace.js           Old Pochmann tracer
+    simulate.js        tracing check: execute letters as OP swaps, first error
   scramble/
     scrambler.js       state → scramble string (cubing.js), async, prefetch
   drill/
     score.js           alignment, swaps, mistake descriptions
     session.js         drill state machine (setup → memo → delay → recall → result)
   ui/
-    screens/*.js       home, memo, delay, recall, result, stats
-    components/*.js    colour token / letter tile, keypad, cube net
+    screens/*.js       home, memo, delay, recall, result, settings; trace, traceResult (tracing mode)
+    components/*.js    colour token / letter tile, keypad, cube net, cube3d (CSS 3D cube), cubeview (3D / Net stage)
   stats/
     store.js           settings + attempts persistence, export/import
     summary.js         averages, streaks, success rate
@@ -334,6 +363,7 @@ test/
     <li><strong>Tracer:</strong> solved cube → empty memo. A single 3‑cycle / known alg produces the expected hand‑computed letters (include several fixtures: simple cycle, cycle break, flipped edge in place, twisted corner in place, buffer in place but misoriented, parity).</li>
     <li><strong>Tracer property test (key):</strong> for thousands of random states, <em>execute</em> the memo — for each letter, swap the buffer piece with the target piece so the buffer's sticker lands on the target letter — and assert all pieces end solved and oriented. Same for corners.</li>
     <li><strong>Parity:</strong> parity flag ⇔ odd edge count ⇔ odd corner count (full scope).</li>
+    <li><strong>Tracing check (property):</strong> for random states in every scope, the app's trace and traces with random cycle‑break pieces and stickers all validate with only standard steps; a changed, dropped or swapped letter (not two stickers of one piece) fails, and a changed forced target is reported at or right after the change.</li>
     <li><strong>Scramble:</strong> applying the generated scramble to a solved cube reproduces the state, for every scope.</li>
     <li><strong>Scoring:</strong> exact match, single wrong letter, adjacent swap, missing letter, extra letter, empty recall.</li>
     <li><strong>Colour tokens:</strong> every edge sticker's secondary colour is its piece's other sticker; for every corner sticker, side × top = the sticker's outward normal; all 24 edge and 24 corner tokens are distinct.</li>
@@ -386,15 +416,15 @@ test/
     </ul>
   </div>
   <div class="phase">
-    <h3>v4 · Expert mode: 3D cube <span class="tag later">Later</span></h3>
-    <p class="value">Ladder level 4 — read the real cube, not a pre‑digested memo.</p>
+    <h3>v4 · Tracing mode: 3D cube <span class="tag next">Done (2026‑12‑01)</span></h3>
+    <p class="value">Ladder level 4 — read the real cube, not a pre‑digested memo. Specified in §6 "Tracing mode".</p>
     <ul>
-      <li>Draggable 3D scrambled cube (cubing.js <code>&lt;twisty-player&gt;</code>) on a dark stage inspired by mockup C, with a flat‑net tab as a fallback. No memo is shown. See <a href="mockups.html#D">mockup D</a>.</li>
+      <li>Draggable 3D scrambled cube (own CSS 3D renderer) on a dark stage, with a flat‑net tab. No memo is shown. See <a href="mockups.html#D">mockup D</a>.</li>
       <li>The user traces and types their letters on the same keypad and Edges / Corners switch as recall.</li>
       <li><strong>Checked for validity, not matched.</strong> There's no single right answer: the app <em>executes</em> the user's letters on the scrambled state (each letter = swap the buffer piece with that sticker's piece, exactly as the tracer property test in §10 does) and passes the attempt if every piece ends solved and oriented. So any valid choice passes: which piece to break into, which sticker of it to shoot to, how flips and twists are handled, and edges before or after corners.</li>
-      <li><strong>Feedback:</strong> ✓ / ✕; the first letter that breaks the strict Old Pochmann rule (each letter must be the sticker the buffer currently holds, or — when the buffer holds its own piece — a cycle break into an unsolved piece); what the buffer held at that point ("the buffer holds the yellow–red edge, so the next target is V"); the pieces still unsolved after all letters, highlighted on the cube; length compared with the shortest trace. A valid but longer answer (extra cycle breaks, redundant swaps) passes with a nudge.</li>
-      <li>Engine: <code>simulate(facelets, {edges, corners}) → { solved, edges: {solved, firstError, unsolved[]}, corners: {…} }</code>, DOM‑free and tested. Tests: the app's own trace always validates; traces with randomly chosen alternative cycle breaks validate; a single changed, dropped or swapped letter fails, with <code>firstError</code> at the right index.</li>
-      <li><strong>Open question — parity convention.</strong> Default: pure swaps, edges and corners checked independently (the edge/corner parity always agrees when both solve). Methods where the parity algorithm changes what you write (e.g. tracing corners with two pieces pre‑swapped) become a setting, decided when v4 starts.</li>
+      <li><strong>Feedback:</strong> ✓ / ✕; the first letter that breaks the strict Old Pochmann rule (each letter must be the sticker the buffer currently holds, or — when the buffer holds its own piece — a cycle break into an unsolved piece); what the buffer held at that point ("the buffer holds the yellow–red edge, so the next target is V"); the pieces still unsolved after all letters, highlighted on the cube; length compared with the app's trace. A valid but longer answer (extra cycle breaks, redundant swaps) passes with a nudge.</li>
+      <li>Engine: <code>simulate()</code> (§7), DOM‑free and property‑tested (§10).</li>
+      <li><strong>Later:</strong> a parity‑convention setting, for methods where the parity algorithm changes what you write (e.g. tracing corners with two pieces pre‑swapped). Default today: pure swaps, edges and corners checked independently.</li>
     </ul>
   </div>
   <div class="phase">
@@ -432,6 +462,7 @@ test/
     <li>2026‑11‑28 — Bug fix: toggling a setting re‑rendered the screen and jumped to the top of the page; same‑screen re‑renders now keep the scroll position.</li>
     <li>2026‑11‑30 — README rewritten as a short, friendly introduction to the live site with screenshots (<code>docs/img/</code>); it no longer links the spec. Spec status updated: M1–M4 done and live on GitHub Pages.</li>
     <li>2026‑12‑01 — v4 tracing mode checks answers for <em>validity</em> (the letters solve the cube) instead of matching one sequence, so any valid cycle break, sticker choice or order passes. The first rule‑breaking letter is pinpointed. Mockup D added. Parity convention is an open question.</li>
+    <li>2026‑12‑01 — Tracing mode built, toggled by a Mode switch on home (memo drill untouched). The 3D cube is our own CSS 3D renderer of the facelet model rather than cubing.js <code>&lt;twisty-player&gt;</code>: instant, offline, no wait for the scramble, and highlights come for free. Both views ship (3D / Net tab). Parity: pure swaps for now. Unchosen design options (mockups A "Paper" and C "Night Focus") removed from the mockups and spec.</li>
   </ul>
 
   <!-- ============================================================ -->

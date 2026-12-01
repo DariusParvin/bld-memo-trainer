@@ -261,3 +261,44 @@ test("home() abandons the drill; actions outside their phase are no-ops", () => 
   assert.equal(session.phase, "home");
   assert.equal(session.state.drill, null);
 });
+
+test("trace mode: the drill records its mode; typing the app's trace is valid", () => {
+  const { session } = mk({ mode: "trace", oneAtATime: true });
+  session.start();
+  assert.equal(session.state.drill.mode, "trace");
+  assert.equal(session.state.itemViewMs, null, "one-at-a-time timing is memo-only");
+  const { memo } = session.state.drill;
+  session.endMemo();
+  typeAll(session, memo.edges.join(""));
+  session.focus("corners");
+  typeAll(session, memo.corners.join(""));
+  const a = session.check();
+  assert.equal(a.mode, "trace");
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace" });
+  assert.ok(a.success);
+  assert.equal(a.correct, 2); assert.equal(a.total, 2);
+  assert.ok(session.state.result.sim.solved);
+});
+
+test("trace mode: a wrong answer fails with a first error; mode switch keeps memo mode intact", () => {
+  const { session } = mk({ mode: "trace", quiz: "edges" });
+  session.start();
+  session.endMemo();
+  const a = session.check(); // nothing typed
+  const { sim } = session.state.result;
+  assert.equal(a.success, sim.solved);
+  if (!sim.solved) assert.equal(sim.sections.edges.firstError.index, 0);
+  session.setSettings({ mode: "memo" });
+  session.next();
+  assert.equal(session.state.drill.mode, "memo");
+  session.endMemo();
+  const memoAttempt = session.check();
+  assert.ok(session.state.result.score, "memo mode scores as before");
+  assert.ok(!("mode" in memoAttempt));
+});
+
+test("normalizeSettings: mode defaults to memo and rejects unknown values", () => {
+  assert.equal(normalizeSettings({}).mode, "memo");
+  assert.equal(normalizeSettings({ mode: "trace" }).mode, "trace");
+  assert.equal(normalizeSettings({ mode: "blind" }).mode, "memo");
+});

@@ -216,3 +216,54 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .stick.empty.cursor { animation: none; }
 }
+
+/* ---- trace mode: cube viewer (cubeview.js / cube3d.js) ---- */
+.cube-stage { position: relative; margin-top: 12px; border-radius: 18px; height: min(86vw, 360px);
+              background: radial-gradient(circle at 50% 42%, #2c3242, #12151c 72%);
+              display: flex; align-items: center; justify-content: center; overflow: hidden;
+              touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.cube-stage.small { height: min(64vw, 250px); }
+.cube-stage.is-net { cursor: default; }
+.cv-tabs { position: absolute; top: 10px; left: 10px; display: flex; background: rgba(255,255,255,.1); border-radius: 10px; padding: 2px; z-index: 2; }
+.cv-tabs button { color: #b8bfd0; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; min-height: 32px; }
+.cv-tabs button.on { background: #fff; color: var(--fg); }
+.cv-views { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; z-index: 2; }
+.cv-views button { background: rgba(255,255,255,.12); color: #e3e7ef; font: 700 13px ui-monospace, Menlo, monospace;
+                   min-width: 34px; min-height: 32px; padding: 0 8px; border-radius: 9px; }
+.cv-hint { position: absolute; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; font-size: 12px; color: #8f96a8; pointer-events: none; }
+.cv-body { display: flex; align-items: center; justify-content: center; }
+.cube3d { --c3: min(40vw, 168px); width: var(--c3); height: var(--c3); perspective: calc(var(--c3) * 5.5); }
+.small .cube3d { --c3: min(28vw, 112px); }
+.c3-rot { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.7,.3,1); }
+.c3-rot.dragging { transition: none; }
+.c3-face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+           gap: 3.5%; padding: 3.5%; background: #0b0d12; border-radius: 7%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.c3-face i { border-radius: 14%; }
+.marked .c3-face i:not(.hl) { filter: brightness(.4) saturate(.6); }
+.c3-face i.hl { box-shadow: inset 0 0 0 3px #ff4d4d; }
+.cv-net .net { gap: 5px; }
+.cv-net .nface { grid-template-columns: repeat(3, min(6vw, 24px)); grid-auto-rows: min(6vw, 24px); gap: 2px; }
+.small .cv-net .nface { grid-template-columns: repeat(3, min(4.4vw, 17px)); grid-auto-rows: min(4.4vw, 17px); }
+.net.colour .nface { background: #0b0d12; padding: 2px; border-radius: 4px; }
+.net.colour i.fU { background: var(--u); } .net.colour i.fL { background: var(--l); } .net.colour i.fF { background: var(--f); }
+.net.colour i.fR { background: var(--r); } .net.colour i.fB { background: var(--b); } .net.colour i.fD { background: var(--d); }
+.net.colour.marked i:not(.hl) { filter: brightness(.4) saturate(.6); }
+.net.colour i.hl { box-shadow: inset 0 0 0 2px #ff4d4d; }
+.job p { font-size: 14px; color: var(--muted); }
+
+/* ---- trace result ---- */
+.verdict { display: flex; align-items: center; gap: 14px; }
+.badge { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+         font: 800 30px -apple-system, BlinkMacSystemFont, sans-serif; color: #fff; }
+.badge.ok { background: var(--ok); } .badge.no { background: var(--bad); }
+.trace-sec h4 .ok { color: var(--ok); } .trace-sec h4 .bad { color: var(--bad); }
+.note { font-size: 13.5px; line-height: 1.45; background: var(--primary-soft); border-radius: 10px; padding: 8px 10px; margin-top: 10px !important; }
+.note.bad { background: #fff0f0; }
+.app-trace { font-size: 13px; color: var(--muted); margin-top: 8px !important; }
+.app-trace b { color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+.after { opacity: .32; }
+.brk { outline: 3px solid var(--primary); outline-offset: 1px; border-radius: 6px; }
+.plain.brk { outline: none; color: var(--primary); text-decoration: underline; }
+.is-net .cv-drag { display: none; }
+.legend-line { font-size: 12px; color: var(--muted); margin-top: 8px !important; display: flex; align-items: center; gap: 6px; }
+.sw-brk { display: inline-block; width: 12px; height: 12px; border-radius: 3px; outline: 2px solid var(--primary); outline-offset: 0; }

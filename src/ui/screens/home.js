@@ -22,10 +22,16 @@ const mini = (rows) =>
 export const logo = `<span class="logo" aria-hidden="true">${["U", "F", "R", "B", "U", "L", "D", "R", "F"]
   .map((f) => `<i class="f${f}"></i>`).join("")}</span>`;
 
+const MODES = [
+  { id: "memo", name: "Memo drill", hint: "Memorise the app’s trace, then recall it." },
+  { id: "trace", name: "Trace the cube", hint: "Spin a scrambled cube, trace it yourself, type your letters. Any valid answer passes." },
+];
+
 export function renderHome(app) {
   const s = app.session.settings;
   const quiz = effectiveQuiz(s);
-  const today = todaySummary(app.store.loadAttempts());
+  const trace = s.mode === "trace";
+  const today = todaySummary(app.store.loadAttempts(), new Date(), s.mode);
   const acc = today.accuracy == null ? "–" : `${Math.round(today.accuracy * 100)}%`;
 
   const root = el(`<section class="screen home">
@@ -33,6 +39,14 @@ export function renderHome(app) {
       <div class="brand">${logo}<span class="title">BLD Memo</span></div>
       <button type="button" class="pill" data-act="settings">Settings</button>
     </header>
+    <div class="card">
+      <h4>Mode</h4>
+      <div class="seg" role="radiogroup" aria-label="Mode">
+        ${MODES.map((m) => `<button type="button" role="radio" aria-checked="${s.mode === m.id}" class="${s.mode === m.id ? "on" : ""}"
+          data-act="mode" data-v="${m.id}">${m.name}</button>`).join("")}
+      </div>
+      <p class="hint">${MODES.find((m) => m.id === s.mode).hint}</p>
+    </div>
     <div class="card">
       <h4>What to scramble</h4>
       <div class="modes" role="radiogroup" aria-label="Scramble scope">
@@ -42,7 +56,7 @@ export function renderHome(app) {
       </div>
     </div>
     <div class="card">
-      <h4>Quiz on</h4>
+      <h4>${trace ? "Trace" : "Quiz on"}</h4>
       <div class="seg" role="radiogroup" aria-label="Quiz on">
         ${QUIZ.map((q) => {
           const disabled = s.scope === "E" && q.id !== "edges";
@@ -50,14 +64,14 @@ export function renderHome(app) {
             data-act="quiz" data-v="${q.id}" ${disabled ? "disabled" : ""}>${q.name}</button>`;
         }).join("")}
       </div>
-      ${s.scope === "E" ? `<p class="hint">The middle slice has no corners, so only edges are quizzed.</p>` : ""}
+      ${s.scope === "E" ? `<p class="hint">The middle slice has no corners, so only edges are ${trace ? "traced" : "quizzed"}.</p>` : ""}
     </div>
     <div class="card">
       <h4>Today</h4>
       <div class="today">
-        <span><b>${today.count}</b> ${today.count === 1 ? "drill" : "drills"}</span>
-        <span><b>${acc}</b> accuracy</span>
-        <span><b>${secs(today.avgMemoMs)}</b> avg memo</span>
+        <span><b>${today.count}</b> ${trace ? (today.count === 1 ? "cube" : "cubes") : today.count === 1 ? "drill" : "drills"}</span>
+        <span><b>${acc}</b> ${trace ? "valid" : "accuracy"}</span>
+        <span><b>${secs(today.avgMemoMs)}</b> ${trace ? "avg trace" : "avg memo"}</span>
       </div>
     </div>
     <div class="spacer"></div>
@@ -65,6 +79,7 @@ export function renderHome(app) {
   </section>`);
 
   onActions(root, {
+    mode: (b) => app.changeSettings({ mode: b.dataset.v }),
     scope: (b) => app.changeSettings({ scope: b.dataset.v }),
     quiz: (b) => app.changeSettings({ quiz: b.dataset.v }),
     start: () => app.start(),

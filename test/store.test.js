@@ -93,3 +93,15 @@ test("todaySummary: count, accuracy, average memo for the local day", () => {
   assert.deepEqual(todaySummary([], now), { count: 0, accuracy: null, avgMemoMs: null });
   assert.equal(dayKey(new Date(2026, 0, 5, 1)), "2026-01-05");
 });
+
+test("todaySummary: per mode; trace accuracy is the share of valid answers", () => {
+  const now = new Date(2026, 10, 28, 18, 0);
+  const ts = new Date(2026, 10, 28, 9).toISOString();
+  const list = [
+    attempt({ ts, correct: 6, total: 6, memoMs: 20000 }),
+    attempt({ ts, mode: "trace", correct: 1, total: 2, success: false, memoMs: 40000 }),
+    attempt({ ts, mode: "trace", correct: 2, total: 2, success: true, memoMs: 60000 }),
+  ];
+  assert.deepEqual(todaySummary(list, now), { count: 1, accuracy: 1, avgMemoMs: 20000 });
+  assert.deepEqual(todaySummary(list, now, "trace"), { count: 2, accuracy: 0.5, avgMemoMs: 50000 });
+});

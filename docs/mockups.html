@@ -48,42 +48,6 @@
   .kp span { display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 8px;
              font: 600 15px ui-monospace, Menlo, monospace; }
 
-  /* ============ A · PAPER ============ */
-  .A .screen { background: #fbfaf7; color: #1d1d1f; padding: 0 20px 22px; }
-  .A .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b6b70; }
-  .A .brand { font-weight: 700; color: #1d1d1f; font-size: 15px; }
-  .A h3 { font-size: 22px; margin: 18px 0 14px; letter-spacing: -.01em; }
-  .A .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8a8a90; margin: 14px 0 6px; }
-  .A .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #eceae4; border-radius: 10px; padding: 3px; }
-  .A .seg span { text-align: center; padding: 7px 0; font-size: 13px; border-radius: 8px; color: #555; }
-  .A .seg .on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-  .A .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .A .chips span { border: 1px solid #dcd9d1; border-radius: 99px; padding: 5px 12px; font-size: 13px; }
-  .A .chips .on { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
-  .A .tog { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ebe8e1; font-size: 14px; }
-  .A .sw { width: 38px; height: 22px; border-radius: 99px; background: #2f6fdb; position: relative; }
-  .A .sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
-  .A .sw.off { background: #d3d0c8; } .A .sw.off::after { right: auto; left: 3px; }
-  .A .btn { background: #1d1d1f; color: #fff; text-align: center; padding: 15px; border-radius: 14px; font-weight: 600; }
-  .A .btn.ghost { background: transparent; color: #1d1d1f; border: 1px solid #d3d0c8; }
-  .A .timer { font: 600 44px ui-monospace, Menlo, monospace; text-align: center; margin: 10px 0 2px; letter-spacing: -.02em; }
-  .A .scr { font: 11px ui-monospace, Menlo, monospace; color: #8a8a90; text-align: center; line-height: 1.5; }
-  .A .pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
-  .A .pairs span { font: 600 26px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: .08em; }
-  .A .pairs .par { color: #d62828; }
-  .A .slots { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 600 22px ui-monospace, Menlo, monospace; letter-spacing: .1em; margin-bottom: 8px; }
-  .A .slots .cur { border-bottom: 2px solid #2f6fdb; color: #c8c5bd; }
-  .A .slots .todo { color: #d3d0c8; }
-  .A .kp span { background: #fff; border: 1px solid #e4e1da; }
-  .A .kp .wide { font-family: inherit; font-size: 13px; }
-  .A .big { font: 700 56px -apple-system, sans-serif; letter-spacing: -.03em; text-align: center; margin-top: 10px; }
-  .A .sub { text-align: center; color: #6b6b70; font-size: 13px; }
-  .A .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin: 16px 0; }
-  .A .stats b { display: block; font: 600 18px ui-monospace, Menlo, monospace; }
-  .A .stats small { color: #8a8a90; font-size: 11px; }
-  .A .diff { font: 600 20px ui-monospace, Menlo, monospace; display: flex; flex-wrap: wrap; gap: 6px 12px; letter-spacing: .08em; }
-  .A .ok { color: #2e8b57; } .A .bad { color: #d62828; text-decoration: line-through; } .A .fix { color: #d62828; }
-
   /* ============ B · STICKERS ============ */
   .B .screen { background: #eef1f6; color: #121826; padding: 0 16px 18px; }
   .B .top { display: flex; justify-content: space-between; align-items: center; }
@@ -131,44 +95,6 @@
   .B .res .stick { width: 30px; height: 30px; font-size: 15px; border-radius: 7px; }
   .B .res .wrong { outline: 3px solid #d62828; outline-offset: 1px; }
 
-  /* ============ C · NIGHT FOCUS ============ */
-  .C .screen { background: #0c0d10; color: #e9e9ee; padding: 0 20px 22px; }
-  .C .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8a8b95; }
-  .C .dot { width: 8px; height: 8px; border-radius: 50%; background: #39d98a; display: inline-block; margin-right: 6px; }
-  .C .hero { font: 700 60px ui-monospace, Menlo, monospace; text-align: center; letter-spacing: -.03em; margin-top: 30px; }
-  .C .hero small { display: block; font: 500 12px -apple-system, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a8b95; margin-top: 4px; }
-  .C .opt { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1e2027; font-size: 14px; }
-  .C .opt span:last-child { color: #39d98a; font-weight: 600; }
-  .C .hold { margin: 0 auto; width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2a2d36; display: flex;
-             align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #8a8b95; }
-  .C .hold b { display: block; color: #e9e9ee; font-size: 18px; }
-  .C .focus { text-align: center; margin-top: 24px; }
-  .C .focus .pairbig { font: 700 84px ui-monospace, Menlo, monospace; letter-spacing: .06em; line-height: 1; }
-  .C .focus .ctx { font: 500 22px ui-monospace, Menlo, monospace; color: #44475a; letter-spacing: .1em; margin-top: 14px; }
-  .C .focus .ctx b { color: #8a8b95; }
-  .C .prog { display: flex; gap: 5px; justify-content: center; margin-top: 18px; }
-  .C .prog i { width: 22px; height: 4px; border-radius: 4px; background: #2a2d36; }
-  .C .prog i.on { background: #39d98a; } .C .prog i.cur { background: #e9e9ee; }
-  .C .swipe { text-align: center; font-size: 12px; color: #5d606d; margin-top: 10px; }
-  .C .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .C .ctl span { text-align: center; padding: 14px; border-radius: 14px; background: #1a1c22; font-weight: 600; font-size: 14px; }
-  .C .ctl .pri { background: #39d98a; color: #06200f; }
-  .C .rtimer { font: 600 15px ui-monospace, Menlo, monospace; color: #8a8b95; text-align: center; }
-  .C .entered { font: 700 30px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-align: center; margin: 20px 0 6px; }
-  .C .entered .cur { color: #39d98a; border-bottom: 3px solid #39d98a; }
-  .C .entered .done { color: #5d606d; font-size: 18px; display: block; margin-bottom: 8px; letter-spacing: .1em; }
-  .C .kp span { background: #1a1c22; color: #e9e9ee; height: 42px; }
-  .C .kp .act { background: #2a2d36; font-family: -apple-system, sans-serif; font-size: 12px; }
-  .C .bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; margin: 8px 0 4px; }
-  .C .bars i { flex: 1; background: #39d98a; border-radius: 3px 3px 0 0; opacity: .85; }
-  .C .bars i.bad { background: #ff5d5d; }
-  .C .barlbl { display: flex; justify-content: space-between; font-size: 10px; color: #5d606d; }
-  .C .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .C .kv div { background: #15171c; border-radius: 12px; padding: 10px 12px; }
-  .C .kv small { color: #8a8b95; font-size: 11px; display: block; }
-  .C .kv b { font: 600 20px ui-monospace, Menlo, monospace; }
-  .C .miss { font: 600 16px ui-monospace, Menlo, monospace; margin-top: 14px; color: #8a8b95; }
-  .C .miss em { color: #ff5d5d; font-style: normal; } .C .miss strong { color: #39d98a; }
 
   /* ============ D · TRACING MODE (v4, B style + dark cube stage) ============ */
   .D .stage { background: radial-gradient(circle at 50% 40%, #2a2f3d, #12151c 70%); border-radius: 18px; margin-top: 12px;
@@ -205,80 +131,13 @@
 <body>
 <div class="page">
   <h1>Design mockups</h1>
-  <p class="intro">Three visual directions for the v1 memo drill (A–C), plus D, a sketch of the later tracing mode, each shown across the four core screens: <strong>Setup → Memo → Recall → Result</strong>. Phone‑first (rows scroll sideways on narrow screens). Same sample data throughout: edges <code>AL JF WT CX NP H</code> (11 → parity), corners <code>DK SG PW</code>. Mix and match freely — e.g. B's keypad with A's layout.</p>
-  <p class="intro"><strong>Decision (2026‑11‑27):</strong> B is the v1 default style. C inspires the later expert mode (3D cube) and per‑pair timing. A is not pursued.</p>
-  <div class="jump"><a href="#A">A · Paper</a><a href="#B">B · Stickers</a><a href="#C">C · Night Focus</a><a href="#D">D · Tracing (v4)</a><a href="#common">Shared ideas</a></div>
-
-  <!-- ===================== A ===================== -->
-  <section class="version A" id="A">
-    <div class="vhead"><span class="kicker">Version A</span><h2>Paper — calm &amp; minimal</h2><span class="verdict no">Not chosen</span></div>
-    <p class="vnote">Typography does the work. Monospace letters, lots of whitespace, one accent colour. Feels like a focused study tool; ages well; easiest to build.</p>
-    <div class="row">
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span class="brand">BLD Memo</span><span>Stats ›</span></div>
-        <h3>New drill</h3>
-        <div class="label">Pieces</div>
-        <div class="seg"><span class="on">Both</span><span>Edges</span><span>Corners</span></div>
-        <div class="label">Scramble</div>
-        <div class="chips"><span class="on">Full cube</span><span>U layer</span><span>E slice</span><span>D layer</span></div>
-        <div class="label">Options</div>
-        <div class="tog"><span>Group into pairs</span><i class="sw"></i></div>
-        <div class="tog"><span>Show scramble</span><i class="sw"></i></div>
-        <div class="tog"><span>Delay before recall</span><i class="sw off"></i></div>
-        <div class="spacer"></div>
-        <div class="btn">Start drill</div>
-      </div></div><figcaption>Setup</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>✕</span><span>Memo</span><span>12 / 50</span></div>
-        <div class="timer">0:14.2</div>
-        <div class="scr">D2 F' U2 L2 B R2 U' F2 R' D L2<br>B' U2 R F2 D' B2 L' U R2</div>
-        <div class="label">Edges · 11 · parity</div>
-        <div class="pairs"><span>AL</span><span>JF</span><span>WT</span><span>CX</span><span>NP</span><span class="par">H</span></div>
-        <div class="label">Corners · 6</div>
-        <div class="pairs"><span>DK</span><span>SG</span><span>PW</span></div>
-        <div class="spacer"></div>
-        <div class="btn">Done — recall</div>
-      </div></div><figcaption>Memo</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>✕</span><span>Recall</span><span>0:41</span></div>
-        <div class="label">Edges</div>
-        <div class="slots"><span>AL</span><span>JF</span><span>W<span class="cur">_</span></span><span class="todo">__</span><span class="todo">__</span><span class="todo">_</span></div>
-        <div class="label">Corners</div>
-        <div class="slots"><span class="todo">__</span><span class="todo">__</span><span class="todo">__</span></div>
-        <div class="spacer"></div>
-        <div class="kp kp-plain"></div>
-        <div class="kp" style="margin-top:5px; grid-template-columns: 1fr 1fr;"><span class="wide">⌫ Delete</span><span class="wide">Submit</span></div>
-      </div></div><figcaption>Recall — plain A–X keypad</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>✕</span><span>Result</span><span></span></div>
-        <div class="big">15/17</div>
-        <div class="sub">2 mistakes · both in edges</div>
-        <div class="stats"><div><b>0:22.8</b><small>memo</small></div><div><b>0:31.0</b><small>recall</small></div><div><b>88%</b><small>ao12 acc.</small></div></div>
-        <div class="label">Edges</div>
-        <div class="diff"><span class="ok">AL</span><span class="ok">JF</span><span class="ok">WT</span><span><span class="ok">C</span><span class="bad">N</span><span class="fix">X</span></span><span><span class="bad">X</span><span class="fix">N</span><span class="ok">P</span></span><span class="ok">H</span></div>
-        <div class="label">Corners</div>
-        <div class="diff"><span class="ok">DK</span><span class="ok">SG</span><span class="ok">PW</span></div>
-        <div class="spacer"></div>
-        <div class="btn">Next drill</div>
-        <div class="btn ghost" style="margin-top:8px">Show on cube</div>
-      </div></div><figcaption>Result — inline diff</figcaption></figure>
-    </div>
-    <div class="pc">
-      <div><b>Good</b><ul><li>Fast to read, zero clutter</li><li>Pairs-in-a-grid matches how you chunk memo</li><li>Simple to build &amp; theme</li></ul></div>
-      <div><b>Weaker</b><ul><li>Plain; little cube "feel"</li><li>Keypad gives no hint where letters live</li></ul></div>
-    </div>
-  </section>
+  <p class="intro">The two modes of the app, each across its core screens: <strong>B</strong>, the memo drill (Setup → Memo → Recall → Result), and <strong>D</strong>, tracing mode (Trace → Letters → Result). Phone‑first (rows scroll sideways on narrow screens). Same sample data throughout: edges <code>AL JF WT CX NP H</code> (11 → parity), corners <code>DK SG PW</code>.</p>
+  <p class="intro">B is the app's visual style; D uses it too, with a dark stage for the cube. Both are built; the live app is the final word on details.</p>
+  <div class="jump"><a href="#B">B · Memo drill</a><a href="#D">D · Tracing mode</a><a href="#common">Across the app</a></div>
 
   <!-- ===================== B ===================== -->
   <section class="version B" id="B">
-    <div class="vhead"><span class="kicker">Version B</span><h2>Stickers — the cube is the UI</h2><span class="verdict yes">v1 default</span></div>
+    <div class="vhead"><span class="kicker">B · Memo drill</span><h2>Stickers — the cube is the UI</h2><span class="verdict yes">Built · v1</span></div>
     <p class="vnote">Every letter is drawn as a sticker in its face's colour (A–D white, E–H orange, I–L green, M–P red, Q–T blue, U–X yellow). Keypad is arranged by face, so typing reinforces the lettering scheme. Result shows mistakes on a cube net — the seed of the heatmap.</p>
     <div class="row">
       <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
@@ -349,72 +208,10 @@
     </div>
   </section>
 
-  <!-- ===================== C ===================== -->
-  <section class="version C" id="C">
-    <div class="vhead"><span class="kicker">Version C</span><h2>Night Focus — one pair at a time</h2><span class="verdict later">Inspires expert mode</span></div>
-    <p class="vnote">Dark, competition‑timer feel. Memo shows <em>one pair large</em> with neighbours dimmed; tap/swipe to advance, which mirrors building a story pair‑by‑pair and records time per pair. Result puts timing and per‑position accuracy first.</p>
-    <div class="row">
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span><i class="dot"></i>Ready</span><span>Session 3 · 12 solves</span></div>
-        <div class="hero">22.4<small>ao5 memo</small></div>
-        <div style="margin-top:24px">
-          <div class="opt"><span>Pieces</span><span>Edges + corners</span></div>
-          <div class="opt"><span>Scramble</span><span>Full cube</span></div>
-          <div class="opt"><span>Display</span><span>One pair</span></div>
-          <div class="opt"><span>Recall delay</span><span>30 s</span></div>
-        </div>
-        <div class="spacer"></div>
-        <div class="hold"><div><b>Tap</b>to start</div></div>
-      </div></div><figcaption>Setup — timer home</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>Edges · 3 of 6</span><span class="mono" style="color:#e9e9ee">0:09.6</span></div>
-        <div class="focus">
-          <div class="ctx"><b>JF</b></div>
-          <div class="pairbig" style="margin-top:14px">WT</div>
-          <div class="ctx">CX</div>
-        </div>
-        <div class="prog"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i style="margin-left:8px"></i><i></i><i></i></div>
-        <div class="swipe">swipe up for next · down to go back</div>
-        <div class="spacer"></div>
-        <div class="ctl"><span>Show all</span><span class="pri">Next pair</span></div>
-      </div></div><figcaption>Memo — focus mode</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>Recall · edges</span><span class="mono">delay done</span></div>
-        <div class="entered"><span class="done">AL JF</span>W<span class="cur">_</span></div>
-        <div class="rtimer">pair 3 of 6</div>
-        <div class="spacer"></div>
-        <div class="kp kp-plain"></div>
-        <div class="kp" style="margin-top:5px;grid-template-columns:1fr 1fr 1fr"><span class="act">⌫</span><span class="act">Skip pair</span><span class="act" style="background:#39d98a;color:#06200f">Done</span></div>
-      </div></div><figcaption>Recall — pair by pair</figcaption></figure>
-
-      <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
-        <div class="sb"></div>
-        <div class="top"><span>Result</span><span>✕</span></div>
-        <div class="hero" style="margin-top:14px;font-size:46px">22.8<small>memo · 15/17 correct</small></div>
-        <div class="kv"><div><small>Recall</small><b>31.0</b></div><div><small>Slowest pair</small><b>CX 6.1s</b></div></div>
-        <div style="margin-top:16px;font-size:11px;color:#8a8b95;text-transform:uppercase;letter-spacing:.1em">Time per pair · red = wrong</div>
-        <div class="bars"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i class="bad" style="height:95%"></i><i class="bad" style="height:60%"></i><i style="height:20%"></i><i style="height:35%;margin-left:8px"></i><i style="height:28%"></i><i style="height:40%"></i></div>
-        <div class="barlbl"><span>AL</span><span>JF</span><span>WT</span><span>CX</span><span>NP</span><span>H</span><span>DK</span><span>SG</span><span>PW</span></div>
-        <div class="miss">You typed <em>CN XP</em> → was <strong>CX NP</strong></div>
-        <div class="spacer"></div>
-        <div class="ctl"><span>Stats</span><span class="pri">Next</span></div>
-      </div></div><figcaption>Result — timing first</figcaption></figure>
-    </div>
-    <div class="pc">
-      <div><b>Good</b><ul><li>Per‑pair timing = richer data for the heatmap</li><li>Big type, one thing at a time — great on a phone</li><li>Dark mode friendly for night practice</li></ul></div>
-      <div><b>Weaker</b><ul><li>Unlike real memo, where you see everything at once ("Show all" toggle helps)</li><li>Dark‑only feel; needs a light variant</li></ul></div>
-    </div>
-  </section>
-
   <!-- ===================== D ===================== -->
   <section class="version B D" id="D">
-    <div class="vhead"><span class="kicker">Version D · roadmap v4</span><h2>Tracing mode — read the cube, any valid answer passes</h2><span class="verdict later">Later · v4</span></div>
-    <p class="vnote">The expert mode. No memo is shown: you get a scrambled cube to spin (3D, or a flat net), trace it yourself and type your letters. The app doesn't compare against <em>its</em> trace. It <strong>executes your letters</strong> as Old Pochmann swaps and checks that the cube ends solved. Any cycle break, any sticker choice and any order that solves is a pass. B's look, with a dark stage for the cube (a nod to C).</p>
+    <div class="vhead"><span class="kicker">D · Tracing mode</span><h2>Read the cube, any valid answer passes</h2><span class="verdict yes">Built · v4</span></div>
+    <p class="vnote">No memo is shown: you get a scrambled cube to spin (3D, or a flat net), trace it yourself and type your letters. The app doesn't compare against <em>its</em> trace. It <strong>executes your letters</strong> as Old Pochmann swaps and checks that the cube ends solved. Any cycle break, any sticker choice and any order that solves is a pass. B's look, with a dark stage for the cube.</p>
     <div class="row">
       <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
         <div class="sb"></div>
@@ -446,13 +243,13 @@
 
       <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
         <div class="sb"></div>
-        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill">Replay</span></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill" style="visibility:hidden">·</span></div>
         <div class="card"><div class="verdictbox"><div class="badge ok">✓</div><div><b>Valid, solves it</b><p>Trace 41.3s · parity</p></div></div>
           <div class="note">New edge cycle at <b>Q</b> where the app used <b>C</b>. Both work, same length.</div>
         </div>
         <div class="card res"><h4>Your edges</h4>
           <div class="pairrow"><div class="pair"><i class="stick">A</i><i class="stick">L</i></div><div class="pair"><i class="stick">J</i><i class="stick">F</i></div><div class="pair"><i class="stick">W</i><i class="stick">T</i></div><div class="pair"><i class="stick brk">Q</i><i class="stick">X</i></div><div class="pair"><i class="stick">N</i><i class="stick">P</i></div><div class="pair"><i class="stick">H</i></div></div>
-          <div class="cmp">One shortest trace: <b>AL JF WT CX NP H</b></div>
+          <div class="cmp">App’s trace: <b>AL JF WT CX NP H</b></div>
         </div>
         <div class="card res"><h4>Your corners</h4>
           <div class="pairrow"><div class="pair"><i class="stick">D</i><i class="stick">K</i></div><div class="pair"><i class="stick">S</i><i class="stick">G</i></div><div class="pair"><i class="stick">P</i><i class="stick">W</i></div></div>
@@ -463,7 +260,7 @@
 
       <figure class="shot"><div class="phone"><div class="notch"></div><div class="screen">
         <div class="sb"></div>
-        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill">Replay</span></div>
+        <div class="timerbar"><span class="pill">✕</span><span class="t" style="font-size:18px">Result</span><span class="pill" style="visibility:hidden">·</span></div>
         <div class="card"><div class="verdictbox"><div class="badge no">✕</div><div><b>Doesn't solve</b><p>Edges go wrong at letter 5. Corners are fine.</p></div></div>
           <div class="note bad">After <b>AL JF</b> the buffer holds the yellow–red edge, so the next target is <b>V</b>. You wrote <b>W</b>.</div>
         </div>
@@ -482,17 +279,16 @@
     <div class="pc">
       <div><b>How the check works</b><ul><li>Each letter = swap the buffer piece with that sticker's piece (as the tracer's property test already does)</li><li><b>Pass</b> = every piece solved and oriented at the end</li><li>Different cycle breaks, sticker choices or orders all pass</li></ul></div>
       <div><b>Feedback</b><ul><li>First letter that breaks the strict rule (not the buffer's target, and not a legal cycle break)</li><li>Leftover unsolved pieces shown on the cube</li><li>Length vs the shortest trace; valid‑but‑long gets a nudge, not a fail</li></ul></div>
-      <div><b>Open questions</b><ul><li>Parity convention (default: pure swaps, edges and corners checked separately)</li><li>3D drag on a phone vs a flat net; ship both behind a tab?</li></ul></div>
+      <div><b>Decided</b><ul><li>Both views: 3D (drag) and a flat net, behind a tab</li><li>Parity: pure swaps, edges and corners checked separately (open to a setting later)</li></ul></div>
     </div>
   </section>
 
   <section class="version" id="common">
-    <div class="vhead"><span class="kicker">Across all versions</span><h2>Shared ideas to decide on</h2></div>
+    <div class="vhead"><span class="kicker">Across the app</span><h2>Shared details</h2></div>
     <div class="pc" style="margin-top:12px">
       <div><b>Input</b><ul><li>Custom A–X keypad (24 keys = 6 faces × 4) instead of the phone keyboard — no autocorrect, fixed layout</li><li>Hardware keyboard always works on desktop</li></ul></div>
       <div><b>Phone details</b><ul><li>Keep screen awake during memo</li><li>Light haptic per keypress</li><li>Thumb‑zone: primary button always bottom</li><li>Installable as an app (PWA), works offline</li></ul></div>
       <div><b>Desktop</b><ul><li>Same layout centred, max ~480px wide</li><li><kbd>Space</kbd> = done, <kbd>Enter</kbd> = next</li></ul></div>
-      <div><b>Mix &amp; match</b><ul><li>A's layout + B's face keypad + C's per‑pair timing?</li><li>Theme: light / dark / system</li></ul></div>
     </div>
   </section>
 </div>

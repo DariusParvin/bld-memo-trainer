@@ -4,13 +4,13 @@ import { el, onActions, bar } from "../dom.js";
 const ON_OFF = [[true, "On"], [false, "Off"]];
 const ROWS = [
   { k: "colours", label: "Show colours", hint: "Each sticker in its colour, with its piece’s other colours alongside.", opts: ON_OFF },
-  { k: "letters", label: "Show letters", hint: "Colours and letters can’t both be off.", opts: ON_OFF },
+  { k: "letters", label: "Show letters", hint: "Colours and letters can’t both be off. Memo drill only: typed letters always show.", opts: ON_OFF },
   { k: "pairs", label: "Group into pairs", opts: ON_OFF },
-  { k: "oneAtATime", label: "One at a time", hint: "Memo shows one sticker at a time. Swipe, tap the sides or use ← → to move.",
+  { k: "oneAtATime", label: "One at a time", hint: "Memo drill only. Memo shows one sticker at a time. Swipe, tap the sides or use ← → to move.",
     opts: [[false, "Off"], [true, "On"]] },
-  { k: "showScramble", label: "Show scramble during memo", hint: "Behind a “Scramble” button. Always shown on the result.",
+  { k: "showScramble", label: "Show scramble during memo", hint: "Behind a “Scramble” button (also while tracing). Always shown on the result.",
     opts: [[false, "Off"], [true, "On"]] },
-  { k: "recallDelayS", label: "Recall delay", hint: "A countdown between memo and recall, like executing a solve.",
+  { k: "recallDelayS", label: "Recall delay", hint: "A countdown between memo (or tracing) and typing, like executing a solve.",
     opts: [[0, "Off"], [15, "15s"], [30, "30s"], [60, "60s"]] },
 ];
 

@@ -25,6 +25,7 @@ Solving a Rubik's cube blindfolded is two jobs: *memorise* where every piece nee
 - 🎲 **Real memos.** Each drill comes from a genuine random cube with a matching scramble, so parity, cycle breaks and flipped pieces all appear as they would in a real solve.
 - 🟩 **Think in stickers.** Each item is drawn as a little cubie, with the main colour on the front and its neighbouring colour(s) peeking over the edge. Add the letters on top, or switch to letters only.
 - 👆 **One at a time.** Swipe through the memo one sticker at a time, like your eyes moving across the cube.
+- 🕵️ **Trace the cube yourself.** Switch to tracing mode, spin a scrambled 3D cube (or flip to a flat net), and type your own letters. Any valid answer passes, whatever cycle breaks you pick. If it doesn't solve, the app shows exactly which letter went wrong and why.
 - 🎯 **Focus drills.** Quiz edges, corners or both, and scramble the full cube, the top layer, the middle slice or the bottom layer.
 - ⏳ **Recall delay.** A countdown between memo and recall stands in for the time a real execution takes.
 - 📱 **Phone first.** No accounts and no backend. Everything stays in your browser.
@@ -32,11 +33,13 @@ Solving a Rubik's cube blindfolded is two jobs: *memorise* where every piece nee
 <p align="center">
   <img src="docs/img/memo-both.png" width="200" alt="Colours and letters">
   <img src="docs/img/memo-solo.png" width="200" alt="One at a time">
+  <img src="docs/img/trace-cube.png" width="200" alt="Tracing mode: a 3D cube to spin">
+  <img src="docs/img/trace-result.png" width="200" alt="Tracing result pinpointing the wrong letter">
 </p>
 
 ## Coming soon
 
-A mistake heatmap that shows exactly where your memo breaks down, stats and history, and an expert mode where you spin a 3D cube and trace it yourself.
+A mistake heatmap that shows exactly where your memo breaks down, plus stats and history.
 
 ## Run it locally
 

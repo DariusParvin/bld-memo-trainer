@@ -22,16 +22,23 @@ export function mistakeFacelets(sections) {
   return { hit, warm };
 }
 
-export function netHTML({ hit = new Set(), warm = new Set() } = {}) {
+/**
+ * Mistake net (grey, hit/warm stickers red), or with `colours` (54 face letters) the cube's
+ * real colours, `hit` then outlining stickers and dimming the rest.
+ */
+export function netHTML({ hit = new Set(), warm = new Set(), colours = null } = {}) {
   const faces = LAYOUT.map((f) => {
     if (!f) return `<div class="nface blank"></div>`;
     const base = FACES.indexOf(f) * 9;
     const cells = Array.from({ length: 9 }, (_, c) => {
       const i = base + c;
-      const cls = c === 4 ? "c" : hit.has(i) ? "hit" : warm.has(i) ? "warm" : "";
+      const cls = colours
+        ? `f${colours[i]}${hit.has(i) ? " hl" : ""}`
+        : c === 4 ? "c" : hit.has(i) ? "hit" : warm.has(i) ? "warm" : "";
       return `<i class="${cls}"></i>`;
     }).join("");
     return `<div class="nface" data-face="${f}">${cells}</div>`;
   }).join("");
-  return `<div class="net" aria-hidden="true">${faces}</div>`;
+  const cls = colours ? `net colour${hit.size ? " marked" : ""}` : "net";
+  return `<div class="${cls}" aria-hidden="true">${faces}</div>`;
 }

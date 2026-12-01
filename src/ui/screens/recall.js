@@ -14,8 +14,9 @@ export function renderRecall(app) {
   const st = session.state;
   const { drill } = st;
 
+  const trace = drill.mode === "trace";
   const root = el(`<section class="screen recall">
-    ${bar(closeBtn, `<span class="t sub">Recall</span>`,
+    ${bar(closeBtn, `<span class="t sub">${trace ? "Your letters" : "Recall"}</span>`,
       `<button type="button" class="pill icon" data-act="back" aria-label="Delete (Backspace)">⌫</button>`)}
     ${drill.sections.length > 1 ? `<div class="seg recall-switch" role="radiogroup" aria-label="Section">
       ${drill.sections.map((k) => `<button type="button" role="radio" data-act="focus" data-v="${k}">${TITLES[k]}</button>`).join("")}

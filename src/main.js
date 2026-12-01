@@ -8,6 +8,8 @@ import { renderRecall } from "./ui/screens/recall.js";
 import { renderResult } from "./ui/screens/result.js";
 import { renderDelay } from "./ui/screens/delay.js";
 import { renderSettings } from "./ui/screens/settings.js";
+import { renderTrace } from "./ui/screens/trace.js";
+import { renderTraceResult } from "./ui/screens/traceResult.js";
 
 const SCREENS = {
   home: renderHome,
@@ -16,6 +18,8 @@ const SCREENS = {
   result: renderResult,
   delay: renderDelay,
   settings: renderSettings,
+  trace: renderTrace,
+  traceResult: renderTraceResult,
 };
 
 const store = createStore();
@@ -56,7 +60,7 @@ async function holdWakeLock(on) {
   } catch { wakeLock = null; /* denied or unsupported: ignore */ }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && session.phase === "memo") holdWakeLock(true);
+  if (document.visibilityState === "visible" && session.phase === "memo") holdWakeLock(true); // memo or trace
 });
 
 // ---- rendering ----
@@ -69,9 +73,13 @@ function show(name) {
   appEl.dataset.view = name;
   // Re-rendering the same screen (e.g. toggling a setting) keeps the scroll position.
   if (!sameView) window.scrollTo(0, 0);
-  holdWakeLock(name === "memo");
+  holdWakeLock(name === "memo" || name === "trace");
 }
-const sync = () => show(session.phase);
+// Trace-mode drills use their own memo and result screens; delay and recall are shared.
+const SCREEN_IN_TRACE = { memo: "trace", result: "traceResult" };
+const screenFor = (phase) =>
+  (session.state.drill?.mode === "trace" && SCREEN_IN_TRACE[phase]) || phase;
+const sync = () => show(screenFor(session.phase));
 
 const app = {
   session, store,

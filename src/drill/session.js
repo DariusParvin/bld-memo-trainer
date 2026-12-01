@@ -7,8 +7,10 @@ import { toFacelets } from "../cube/state.js";
 import { trace } from "../cube/trace.js";
 import { LETTERS } from "../cube/scheme.js";
 import { scoreAttempt } from "./score.js";
+import { simulate } from "../cube/simulate.js";
 
 export const DEFAULT_SETTINGS = Object.freeze({
+  mode: "memo",          // "memo" (memorise the app's trace) | "trace" (trace the cube yourself; any valid answer)
   quiz: "both",          // "both" | "edges" | "corners"
   scope: "full",         // "full" | "U" | "E" | "D"
   colours: true,         // memo items drawn as colour tokens (primary + secondary colours)
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 });
 
 export const SETTING_OPTIONS = Object.freeze({
+  mode: ["memo", "trace"],
   quiz: ["both", "edges", "corners"],
   scope: ["full", "U", "E", "D"],
   colours: [true, false],
@@ -133,6 +136,7 @@ export function createSession({
   function startMemo() {
     if (!upcoming) makeUpcoming();
     s.drill = upcoming;
+    s.drill.mode = cfg.mode;
     upcoming = null;
     s.phase = "memo";
     s.memoStart = clock();
@@ -141,7 +145,7 @@ export function createSession({
     s.active = firstSection();
     s.result = null;
     s.memoIndex = 0;
-    s.itemViewMs = cfg.oneAtATime ? memoItems(s.drill).map(() => 0) : null;
+    s.itemViewMs = cfg.oneAtATime && cfg.mode === "memo" ? memoItems(s.drill).map(() => 0) : null;
     s.viewSince = s.memoStart;
     makeUpcoming(); // next drill's scramble starts computing now
   }
@@ -172,6 +176,29 @@ export function createSession({
     } else {
       enterRecall(now);
     }
+  }
+
+  // Trace mode: the user's letters are executed on the cube; any answer that solves it passes.
+  function checkTrace(memo, recall) {
+    const typed = Object.fromEntries(s.drill.sections.map((k) => [k, s.recall[k].slice()]));
+    const sim = simulate(toFacelets(s.drill.state), typed);
+    const valid = s.drill.sections.filter((k) => sim.sections[k].solved).length;
+    const attempt = {
+      id: newId(),
+      ts: timestamp(),
+      mode: "trace",
+      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace" },
+      scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
+      memo, recall,                       // memo = the app's own trace, for reference
+      memoMs: Math.round(s.memoMs),       // time spent tracing
+      recallMs: Math.round(s.recallMs),
+      correct: valid,                     // sections that solve
+      total: s.drill.sections.length,
+      success: sim.solved,
+    };
+    s.result = { sim, attempt };
+    s.phase = "result";
+    return attempt;
   }
 
   const api = {
@@ -268,6 +295,7 @@ export function createSession({
         memo[k] = s.drill.memo[k].join("");
         recall[k] = s.recall[k].join("");
       }
+      if (s.drill.mode === "trace") return checkTrace(memo, recall);
       const score = scoreAttempt(memo, recall);
       const attempt = {
         id: newId(),
