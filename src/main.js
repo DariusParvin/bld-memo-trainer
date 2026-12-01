@@ -10,6 +10,7 @@ import { renderDelay } from "./ui/screens/delay.js";
 import { renderSettings } from "./ui/screens/settings.js";
 import { renderTrace } from "./ui/screens/trace.js";
 import { renderTraceResult } from "./ui/screens/traceResult.js";
+import { introDialog } from "./ui/components/intro.js";
 
 const SCREENS = {
   home: renderHome,
@@ -89,7 +90,11 @@ const app = {
     store.saveSettings(session.settings);
     show(view);
   },
-  start() { session.start(); sync(); },
+  start() {
+    if (intro) return;
+    if (!store.introSeen()) { openIntro(); return; }
+    session.start(); sync();
+  },
   next() { session.next(); sync(); },
   endMemo() { session.endMemo(); sync(); },
   skipDelay() { session.skipDelay(); sync(); },
@@ -103,6 +108,17 @@ const app = {
   home() { session.home(); show("home"); },
 };
 
+// ---- one-time popup before the first drill ----
+let intro = null;
+function openIntro() {
+  const close = () => { store.markIntroSeen(); intro.el.remove(); intro = null; };
+  intro = introDialog(session.settings, {
+    ok: () => { close(); app.start(); },
+    settings: () => { close(); show("settings"); },
+  });
+  document.body.append(intro.el);
+}
+
 // ---- clock: recall delay expiry and on-screen timers ----
 function frame() {
   if (session.tick()) sync();
@@ -113,6 +129,11 @@ function frame() {
 // ---- keyboard ----
 document.addEventListener("keydown", (e) => {
   if (e.repeat && e.key !== "Backspace") return;
+  if (intro) {
+    if (e.key === "Escape") { store.markIntroSeen(); intro.el.remove(); intro = null; }
+    else if (intro.onKey(e)) e.preventDefault();
+    return;
+  }
   if (e.key === "Escape") {
     e.preventDefault();
     if (view !== "home") app.home();

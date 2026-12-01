@@ -105,3 +105,10 @@ test("todaySummary: per mode; trace accuracy is the share of valid answers", () 
   assert.deepEqual(todaySummary(list, now), { count: 1, accuracy: 1, avgMemoMs: 20000 });
   assert.deepEqual(todaySummary(list, now, "trace"), { count: 2, accuracy: 0.5, avgMemoMs: 50000 });
 });
+
+test("intro popup: not seen until marked, then remembered", () => {
+  const storage = memoryStorage();
+  assert.equal(createStore(storage).introSeen(), false);
+  createStore(storage).markIntroSeen();
+  assert.equal(createStore(storage).introSeen(), true);
+});

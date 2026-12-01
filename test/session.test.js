@@ -103,7 +103,7 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   assert.equal(a.memoMs, 12345); assert.equal(a.recallMs, 5000);
   assert.equal(a.correct, a.total); assert.ok(a.success);
   assert.equal(a.ts, "2026-11-28T10:00:00.000Z");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false, edgeBuffer: "B", cornerBuffer: "A" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false, edgeBuffer: "B", cornerBuffer: "E" });
   assert.ok(!("itemViewMs" in a), "no per-item timing unless one-at-a-time");
   assert.deepEqual(a.memo, { edges: memo.edges.join(""), corners: memo.corners.join("") });
   assert.deepEqual(a.recall, a.memo);
@@ -274,7 +274,7 @@ test("trace mode: the drill records its mode; typing the app's trace is valid", 
   typeAll(session, memo.corners.join(""));
   const a = session.check();
   assert.equal(a.mode, "trace");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace", edgeBuffer: "B", cornerBuffer: "A" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace", edgeBuffer: "B", cornerBuffer: "E" });
   assert.ok(a.success);
   assert.equal(a.correct, 2); assert.equal(a.total, 2);
   assert.ok(session.state.result.sim.solved);
@@ -307,10 +307,10 @@ test("buffer stickers: normalized, used for the app's trace and for checking", a
   const { trace } = await import("../src/cube/trace.js");
   const { simulate } = await import("../src/cube/simulate.js");
   const { toFacelets } = await import("../src/cube/state.js");
-  assert.equal(normalizeSettings({}).cornerBuffer, "A");
+  assert.equal(normalizeSettings({}).cornerBuffer, "E");
   assert.equal(normalizeSettings({}).edgeBuffer, "B");
   assert.equal(normalizeSettings({ cornerBuffer: "E", edgeBuffer: "M" }).cornerBuffer, "E");
-  assert.equal(normalizeSettings({ cornerBuffer: "C" }).cornerBuffer, "A", "only stickers of the buffer piece");
+  assert.equal(normalizeSettings({ cornerBuffer: "C" }).cornerBuffer, "E", "only stickers of the buffer piece");
   assert.equal(normalizeSettings({ edgeBuffer: "A" }).edgeBuffer, "B");
 
   // the memo is traced from the chosen sticker

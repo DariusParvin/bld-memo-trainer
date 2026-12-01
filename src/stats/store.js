@@ -6,6 +6,7 @@ import { normalizeSettings } from "../drill/session.js";
 
 export const SETTINGS_KEY = "bld.settings.v1";
 export const ATTEMPTS_KEY = "bld.attempts.v1";
+export const INTRO_KEY = "bld.intro.v1";
 
 /** Minimal in-memory Storage (fallback when localStorage is unavailable, and for tests). */
 export function memoryStorage(initial = {}) {
@@ -77,6 +78,10 @@ export function createStore(storage = defaultStorage()) {
   };
 
   return {
+    /** Whether the one-time "before you start" popup was dismissed. */
+    introSeen: () => readJSON(INTRO_KEY) === true,
+    markIntroSeen: () => writeJSON(INTRO_KEY, true),
+
     loadSettings: () => normalizeSettings(readJSON(SETTINGS_KEY)),
     saveSettings: (s) => writeJSON(SETTINGS_KEY, normalizeSettings(s)),
 

@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showScramble: false,
   recallDelayS: 0,       // 0 = off
   edgeBuffer: "B",       // buffer piece UR; the sticker traced from: B (top) or M (right)
-  cornerBuffer: "A",     // buffer piece UBL; the sticker traced from: A (top), E (left) or R (back)
+  cornerBuffer: "E",     // buffer piece UBL; the sticker traced from: A (top), E (left) or R (back)
 });
 
 export const SETTING_OPTIONS = Object.freeze({
