@@ -61,7 +61,9 @@ test("normalizeSettings migrates the old presentation setting and drops the time
 test("E slice forces edges", () => {
   assert.equal(effectiveQuiz({ scope: "E", quiz: "corners" }), "edges");
   assert.deepEqual(quizSections({ scope: "E", quiz: "both" }), ["edges"]);
-  assert.deepEqual(quizSections({ scope: "full", quiz: "both" }), ["edges", "corners"]);
+  assert.deepEqual(quizSections({ scope: "full", quiz: "both" }), ["corners", "edges"], "corners first by default");
+  assert.deepEqual(quizSections({ scope: "full", quiz: "both", order: "edges" }), ["edges", "corners"]);
+  assert.deepEqual(quizSections({ scope: "full", quiz: "edges", order: "corners" }), ["edges"]);
   const d = generateDrill({ scope: "E", quiz: "both" }, mulberry32(1));
   assert.deepEqual(d.sections, ["edges"]);
   assert.equal(d.memo.corners, undefined);
@@ -94,16 +96,18 @@ test("full flow: home -> memo -> recall -> result -> next", () => {
   session.endMemo();
   assert.equal(session.phase, "recall");
   const { memo } = session.state.drill;
-  typeAll(session, memo.edges.join(""));
+  assert.equal(session.state.active, session.state.drill.memo.corners.length ? "corners" : "edges");
   session.focus("corners");
   typeAll(session, memo.corners.join(""));
+  session.focus("edges");
+  typeAll(session, memo.edges.join(""));
   clock.advance(5000);
   const a = session.check();
   assert.equal(session.phase, "result");
   assert.equal(a.memoMs, 12345); assert.equal(a.recallMs, 5000);
   assert.equal(a.correct, a.total); assert.ok(a.success);
   assert.equal(a.ts, "2026-11-28T10:00:00.000Z");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false, edgeBuffer: "B", cornerBuffer: "E" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", colours: true, letters: false, oneAtATime: false, order: "corners", edgeBuffer: "B", cornerBuffer: "E" });
   assert.ok(!("itemViewMs" in a), "no per-item timing unless one-at-a-time");
   assert.deepEqual(a.memo, { edges: memo.edges.join(""), corners: memo.corners.join("") });
   assert.deepEqual(a.recall, a.memo);
@@ -124,7 +128,7 @@ test("attempt records the scramble when it was ready", () => {
 });
 
 test("recall never switches section on its own; switching is explicit", () => {
-  const { session } = mk();
+  const { session } = mk({ order: "edges" });
   session.start();
   const { memo } = session.state.drill;
   session.endMemo();
@@ -269,12 +273,14 @@ test("trace mode: the drill records its mode; typing the app's trace is valid", 
   assert.equal(session.state.itemViewMs, null, "one-at-a-time timing is memo-only");
   const { memo } = session.state.drill;
   session.endMemo();
-  typeAll(session, memo.edges.join(""));
+  assert.equal(session.state.active, session.state.drill.memo.corners.length ? "corners" : "edges");
   session.focus("corners");
   typeAll(session, memo.corners.join(""));
+  session.focus("edges");
+  typeAll(session, memo.edges.join(""));
   const a = session.check();
   assert.equal(a.mode, "trace");
-  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace", edgeBuffer: "B", cornerBuffer: "E" });
+  assert.deepEqual(a.settings, { quiz: "both", scope: "full", mode: "trace", order: "corners", edgeBuffer: "B", cornerBuffer: "E" });
   assert.ok(a.success);
   assert.equal(a.correct, 2); assert.equal(a.total, 2);
   assert.ok(session.state.result.sim.solved);
@@ -349,4 +355,22 @@ test("setSettings regenerates the upcoming drill when a buffer sticker changes",
   session.setSettings({ cornerBuffer: "R" });
   assert.notEqual(session.upcoming, before);
   assert.equal(session.upcoming.buffers.cornerBuffer, "R");
+});
+
+test("order: corners first by default, edges first when switched; memo items follow", () => {
+  for (const [order, first] of [["corners", "corners"], ["edges", "edges"]]) {
+    const { session } = mk(order === "edges" ? { order } : {});
+    session.start();
+    const d = session.state.drill;
+    assert.equal(d.sections[0], first);
+    const items = memoItems(d);
+    if (d.memo[first].length) assert.equal(items[0].section, first);
+    session.endMemo();
+    if (d.memo[first].length) assert.equal(session.state.active, first);
+  }
+  const { session } = mk();
+  const before = session.prepare();
+  session.setSettings({ order: "edges" });
+  assert.notEqual(session.upcoming, before, "changing the order regenerates the upcoming drill");
+  assert.deepEqual(session.upcoming.sections, ["edges", "corners"]);
 });

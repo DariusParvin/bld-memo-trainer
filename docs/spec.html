@@ -196,6 +196,7 @@
     <tr><td>Group into pairs</td><td>on/off (grouped view only)</td><td>on</td></tr>
     <tr><td>One at a time</td><td>on/off — memo shows a single item, large and centred, with a position indicator and back/forward navigation (see Flow)</td><td>off</td></tr>
     <tr><td>Show scramble</td><td>on/off (shown collapsed behind a "Scramble" button during memo; always visible on result)</td><td>off</td></tr>
+    <tr><td>Order</td><td>Corners first · Edges first — with quiz "both", the section shown, typed and reported first (memo, recall, results, one‑at‑a‑time sequence)</td><td>Corners first</td></tr>
     <tr><td>Corner buffer sticker</td><td>A (top) · E (left) · R (back) of UBL — the sticker traced from, to match the user's corner swap algorithm. Used for the app's memo and for checking traces.</td><td>E</td></tr>
     <tr><td>Edge buffer sticker</td><td>B (top) · M (right) of UR</td><td>B</td></tr>
     <tr><td>Recall delay</td><td>off · 15 s · 30 s · 60 s (countdown screen between memo and recall, simulating execution)</td><td>off</td></tr>
@@ -206,7 +207,7 @@
   <ol>
     <li><strong>Setup / home</strong> — mode cards (as mockup B), today's summary, Start.</li>
     <li><strong>Memo</strong> — memo shown per section (Edges, Corners) with count and a "parity" label when edge count is odd. Items are drawn per the colours / letters toggles (edge tokens for edges, corner tokens for corners). Timer counts up. "Got it" (or <kbd>Space</kbd>) ends memo. Screen wake lock held.
-      <br><em>One at a time:</em> a single item, large and centred; above it "Edges 3 / 11" and progress segments across edges then corners. Edges then corners form one sequence; move with swipe left/right, tap the left/right half or the ‹ › buttons, or <kbd>←</kbd>/<kbd>→</kbd>. Neighbouring items are never visible. Pairs grouping doesn't apply. Time spent on each item is recorded (<code>itemViewMs</code>).</li>
+      <br><em>One at a time:</em> a single item, large and centred; above it "Edges 3 / 11" and progress segments across both sections. The sections, in the Order setting (corners first by default), form one sequence; move with swipe left/right, tap the left/right half or the ‹ › buttons, or <kbd>←</kbd>/<kbd>→</kbd>. Neighbouring items are never visible. Pairs grouping doesn't apply. Time spent on each item is recorded (<code>itemViewMs</code>).</li>
     <li><strong>Recall delay</strong> (if enabled) — big countdown, skippable.</li>
     <li><strong>Recall</strong> — sections with the typed letters (always with their letter: on a colour token when colours are on, else plain). An <strong>Edges / Corners switch</strong> picks the active section; typing never switches section on its own, and no counts or expected‑length placeholders are shown (both would reveal the memo length). Each section accepts up to a fixed 30 letters. Tapping a section card also focuses it; <kbd>Tab</kbd> toggles. Backspace deletes within the active section only. The main button reads "Corners →" until the last section, then "Check" (<kbd>Enter</kbd> does the same); checking is allowed with fewer letters than expected.</li>
     <li><strong>Result</strong> — score (correct / total), memo time, recall time, your recall with wrong letters outlined, a plain‑English mistakes line (e.g. "Swapped X and N", "Missed T", "Wrote J instead of F"), expected memo, scramble, mistakes on a cube net (mockup B), Next (or <kbd>Enter</kbd>).</li>
@@ -292,7 +293,7 @@ localStorage["bld.attempts.v1"] = [ {
   memoMs, recallMs,
   correct, total, success,
   itemViewMs?                     // optional, one‑at‑a‑time memo only: ms spent on each memo item,
-                                  // indexed edges then corners (sums to memoMs)
+                                  // indexed in section order (sums to memoMs)
 } ]
 // Tracing‑mode attempts (no mode field = memo drill):
 { id, ts, mode: "trace", settings: { quiz, scope, mode: "trace" }, scramble,
@@ -468,6 +469,7 @@ test/
     <li>2026‑12‑01 — Corner check re-verified against cubing.js after a reported D/I mismatch: the user had traced from the buffer's left sticker (E) instead of A. The result now shows the original cube (toggle) and names a wrong buffer sticker; the trace screen states the buffer stickers. The y button turned y′; fixed.</li>
     <li>2026‑12‑01 — Buffer reference sticker is a setting (corners A/E/R, edges B/M; defaults A/B): the user's corner algorithm swaps from E. Applies to the memo drill and tracing; stored on the drill and in attempt settings.</li>
     <li>2026‑12‑01 — Default corner buffer sticker changed to <strong>E</strong> (edges stay B): the reference sticker is a convention, and E matches the user's algorithm. A one‑time "Before you start" popup on the first Start says parity is ignored and names the buffer stickers, with OK / Change in Settings (stored as <code>bld.intro.v1</code>).</li>
+    <li>2026‑12‑01 — Section order is a setting, <strong>corners first</strong> by default (edges first selectable). It only reorders <code>drill.sections</code>; checking is unaffected (edges and corners are independent). Recorded in attempt settings as <code>order</code>.</li>
   </ul>
 
   <!-- ============================================================ -->

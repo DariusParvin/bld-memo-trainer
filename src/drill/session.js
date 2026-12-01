@@ -12,6 +12,7 @@ import { simulate } from "../cube/simulate.js";
 export const DEFAULT_SETTINGS = Object.freeze({
   mode: "memo",          // "memo" (memorise the app's trace) | "trace" (trace the cube yourself; any valid answer)
   quiz: "both",          // "both" | "edges" | "corners"
+  order: "corners",      // with quiz "both": which section comes first, "corners" | "edges"
   scope: "full",         // "full" | "U" | "E" | "D"
   colours: true,         // memo items drawn as colour tokens (primary + secondary colours)
   letters: false,        // memo items show their letter (at least one of colours/letters is on)
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export const SETTING_OPTIONS = Object.freeze({
   mode: ["memo", "trace"],
   quiz: ["both", "edges", "corners"],
+  order: ["corners", "edges"],
   scope: ["full", "U", "E", "D"],
   colours: [true, false],
   letters: [true, false],
@@ -61,7 +63,7 @@ export function normalizeSettings(s) {
   return out;
 }
 
-/** The memo as one sequence, edges then corners: [{ section, letter, i (index within section) }]. */
+/** The memo as one sequence, in section order (settings.order): [{ section, letter, i (index within section) }]. */
 export const memoItems = (drill) =>
   drill.sections.flatMap((section) => drill.memo[section].map((letter, i) => ({ section, letter, i })));
 
@@ -71,7 +73,8 @@ export const effectiveQuiz = (settings) => (settings.scope === "E" ? "edges" : s
 /** Section keys quizzed, in display order. */
 export const quizSections = (settings) => {
   const q = effectiveQuiz(settings);
-  return q === "both" ? ["edges", "corners"] : [q];
+  if (q !== "both") return [q];
+  return settings.order === "edges" ? ["edges", "corners"] : ["corners", "edges"];
 };
 
 /** The buffer stickers to trace from: { edgeBuffer, cornerBuffer }. */
@@ -195,7 +198,7 @@ export function createSession({
       id: newId(),
       ts: timestamp(),
       mode: "trace",
-      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace", ...s.drill.buffers },
+      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace", order: cfg.order, ...s.drill.buffers },
       scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
       memo, recall,                       // memo = the app's own trace, for reference
       memoMs: Math.round(s.memoMs),       // time spent tracing
@@ -220,7 +223,7 @@ export function createSession({
       const prev = cfg;
       cfg = normalizeSettings({ ...cfg, ...next });
       const affectsDrill = prev.scope !== cfg.scope || effectiveQuiz(prev) !== effectiveQuiz(cfg)
-        || prev.edgeBuffer !== cfg.edgeBuffer || prev.cornerBuffer !== cfg.cornerBuffer;
+        || prev.order !== cfg.order || prev.edgeBuffer !== cfg.edgeBuffer || prev.cornerBuffer !== cfg.cornerBuffer;
       if (affectsDrill && upcoming) makeUpcoming();
       return cfg;
     },
@@ -309,7 +312,7 @@ export function createSession({
       const attempt = {
         id: newId(),
         ts: timestamp(),
-        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime, ...s.drill.buffers },
+        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime, order: cfg.order, ...s.drill.buffers },
         scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
         memo, recall,
         memoMs: Math.round(s.memoMs),
