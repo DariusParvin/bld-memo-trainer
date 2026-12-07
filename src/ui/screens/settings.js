@@ -5,7 +5,9 @@ const ON_OFF = [[true, "On"], [false, "Off"]];
 const ROWS = [
   { k: "colours", label: "Show colours", hint: "Each sticker in its colour, with its piece’s other colours alongside.", opts: ON_OFF },
   { k: "letters", label: "Show letters", hint: "Colours and letters can’t both be off. Memo drill only: typed letters always show.", opts: ON_OFF },
-  { k: "order", label: "Order", hint: "When quizzing both: which you memorise, type and see first.",
+  { k: "memoOrder", label: "Memo order", hint: "When quizzing both: which you memorise (or trace) first.",
+    opts: [["edges", "Edges first"], ["corners", "Corners first"]] },
+  { k: "recallOrder", label: "Recall order", hint: "When quizzing both: which you type first. Results follow this order.",
     opts: [["corners", "Corners first"], ["edges", "Edges first"]] },
   { k: "pairs", label: "Group into pairs", opts: ON_OFF },
   { k: "oneAtATime", label: "One at a time", hint: "Memo drill only. Memo shows one sticker at a time. Swipe, tap the sides or use ← → to move.",

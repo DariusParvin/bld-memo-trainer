@@ -36,7 +36,7 @@ export function renderTraceResult(app) {
   const { sim, attempt } = result;
   const f = toFacelets(drill.state);
   const appSim = simulate(f, drill.memo, drill.buffers); // the app's own trace, for its cycle breaks
-  const multi = drill.sections.length > 1;
+  const multi = drill.recallSections.length > 1;
 
   const sectionCard = (k) => {
     const r = sim.sections[k];
@@ -81,7 +81,7 @@ export function renderTraceResult(app) {
       <p class="app-trace">App’s trace: <b>${theirs.length ? pairsText(theirs) : "(solved)"}</b></p></div>`;
   };
 
-  const status = drill.sections.map((k) => `${TITLES[k][0].toUpperCase()}${TITLES[k].slice(1)} ${sim.sections[k].solved ? "✓" : "✕"}`).join(" · ");
+  const status = drill.recallSections.map((k) => `${TITLES[k][0].toUpperCase()}${TITLES[k].slice(1)} ${sim.sections[k].solved ? "✓" : "✕"}`).join(" · ");
   const root = el(`<section class="screen result trace-result">
     ${bar(closeBtn, `<span class="t sub">Result</span>`, `<span class="pill ghost" aria-hidden="true"></span>`)}
     <div class="card">
@@ -94,7 +94,7 @@ export function renderTraceResult(app) {
         </div>
       </div>
     </div>
-    ${drill.sections.map(sectionCard).join("")}
+    ${drill.recallSections.map(sectionCard).join("")}
     <div class="cv-slot"></div>
     <div class="card"><h4>Scramble</h4><p class="scr">${scrambleText(drill)}</p></div>
     <div class="spacer"></div>
@@ -104,7 +104,7 @@ export function renderTraceResult(app) {
   // The cube: as scrambled, and (if the letters don't solve) as left by them.
   const views = { scrambled: () => cubeView(faceletColors(f), { small: true, hint: "the scrambled cube", label: "The scrambled cube" }) };
   if (!sim.solved) {
-    const failed = drill.sections.filter((k) => !sim.sections[k].solved);
+    const failed = drill.recallSections.filter((k) => !sim.sections[k].solved);
     const hl = new Set(failed.flatMap((k) => sim.sections[k].unsolved));
     const left = failed.map((k) => plural(sim.sections[k].unsolvedPieces, PIECE[k])).join(" and ");
     views.after = () => cubeView(faceletColors(sim.after), { highlight: hl, small: true, hint: `after your letters: ${left} still unsolved`, label: "The cube after your letters" });

@@ -38,7 +38,7 @@ const isAttempt = (a) =>
   Number.isFinite(a.correct) && Number.isFinite(a.total);
 
 // Optional fields added after v1 shipped; older attempts simply lack them.
-//   itemViewMs: number[]  ms spent on each memo item (in section order) in one-at-a-time memo
+//   itemViewMs: number[]  ms spent on each memo item (in memo order) in one-at-a-time memo
 const validViewMs = (v) => Array.isArray(v) && v.every((x) => Number.isFinite(x) && x >= 0);
 
 /** Drop malformed optional fields instead of rejecting the whole attempt. */

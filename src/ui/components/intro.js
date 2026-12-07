@@ -8,16 +8,18 @@ import { faceOfLetter } from "../../cube/scheme.js";
  * @param {{ok:()=>void, settings:()=>void}} on
  * @returns {{el:HTMLElement, onKey:(e:KeyboardEvent)=>boolean}}
  */
-export function introDialog({ edgeBuffer, cornerBuffer }, on) {
+export function introDialog({ edgeBuffer, cornerBuffer, memoOrder, recallOrder }, on) {
   const where = (l) => `<b>${l}</b> (${FACE_NAME[faceOfLetter(l)]})`;
+  const seq = (first) => (first === "corners" ? "corners, then edges" : "edges, then corners");
   const root = el(`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="intro-t">
     <div class="dialog card">
       <h3 id="intro-t">Before you start</h3>
       <ul>
         <li><b>Parity is ignored.</b> Edges and corners are traced and checked separately, with no parity step.</li>
         <li><b>Buffers:</b> edges from sticker ${where(edgeBuffer)} of UR, corners from sticker ${where(cornerBuffer)} of UBL.</li>
+        <li><b>Order:</b> memorise ${seq(memoOrder)}; recall ${seq(recallOrder)}.</li>
       </ul>
-      <p class="muted">Use the stickers your swap algorithms use. You can change them any time in Settings.</p>
+      <p class="muted">Use the stickers your swap algorithms use. You can change all of this any time in Settings.</p>
       <div class="dialog-actions">
         <button type="button" class="go secondary" data-act="settings">Change in Settings</button>
         <button type="button" class="go" data-act="ok">OK, start</button>

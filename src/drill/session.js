@@ -12,7 +12,8 @@ import { simulate } from "../cube/simulate.js";
 export const DEFAULT_SETTINGS = Object.freeze({
   mode: "memo",          // "memo" (memorise the app's trace) | "trace" (trace the cube yourself; any valid answer)
   quiz: "both",          // "both" | "edges" | "corners"
-  order: "corners",      // with quiz "both": which section comes first, "corners" | "edges"
+  memoOrder: "edges",    // with quiz "both": which section is memorised first, "edges" | "corners"
+  recallOrder: "corners", // with quiz "both": which section is typed (and reported) first
   scope: "full",         // "full" | "U" | "E" | "D"
   colours: true,         // memo items drawn as colour tokens (primary + secondary colours)
   letters: false,        // memo items show their letter (at least one of colours/letters is on)
@@ -27,7 +28,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export const SETTING_OPTIONS = Object.freeze({
   mode: ["memo", "trace"],
   quiz: ["both", "edges", "corners"],
-  order: ["corners", "edges"],
+  memoOrder: ["edges", "corners"],
+  recallOrder: ["corners", "edges"],
   scope: ["full", "U", "E", "D"],
   colours: [true, false],
   letters: [true, false],
@@ -63,19 +65,24 @@ export function normalizeSettings(s) {
   return out;
 }
 
-/** The memo as one sequence, in section order (settings.order): [{ section, letter, i (index within section) }]. */
+/** The memo as one sequence, in memo order (drill.sections): [{ section, letter, i (index within section) }]. */
 export const memoItems = (drill) =>
   drill.sections.flatMap((section) => drill.memo[section].map((letter, i) => ({ section, letter, i })));
 
 /** Quiz actually used: the E slice has no corners, so it forces edges. */
 export const effectiveQuiz = (settings) => (settings.scope === "E" ? "edges" : settings.quiz);
 
-/** Section keys quizzed, in display order. */
-export const quizSections = (settings) => {
+const ordered = (settings, first) => {
   const q = effectiveQuiz(settings);
   if (q !== "both") return [q];
-  return settings.order === "edges" ? ["edges", "corners"] : ["corners", "edges"];
+  return first === "corners" ? ["corners", "edges"] : ["edges", "corners"];
 };
+
+/** Section keys quizzed, in memo order (default edges first). */
+export const quizSections = (settings) => ordered(settings, settings.memoOrder ?? DEFAULT_SETTINGS.memoOrder);
+
+/** Section keys quizzed, in recall order (default corners first). */
+export const recallSections = (settings) => ordered(settings, settings.recallOrder ?? DEFAULT_SETTINGS.recallOrder);
 
 /** The buffer stickers to trace from: { edgeBuffer, cornerBuffer }. */
 export const buffersOf = (settings) => ({ edgeBuffer: settings.edgeBuffer, cornerBuffer: settings.cornerBuffer });
@@ -83,7 +90,8 @@ export const buffersOf = (settings) => ({ edgeBuffer: settings.edgeBuffer, corne
 /**
  * Generate one drill: a random state for the scope, traced; regenerated silently while
  * every quizzed section would be empty.
- * @returns {{state, memo:Record<string,string[]>, parity:boolean, sections:string[], buffers}}
+ * @returns {{state, memo:Record<string,string[]>, parity:boolean, sections:string[], recallSections:string[], buffers}}
+ *   sections = memo order, recallSections = the same sections in recall order
  */
 export function generateDrill(settings, rng = Math.random, maxTries = 1000) {
   const sections = quizSections(settings);
@@ -94,7 +102,7 @@ export function generateDrill(settings, rng = Math.random, maxTries = 1000) {
     const memo = {};
     for (const k of sections) memo[k] = traced[k];
     if (sections.some((k) => memo[k].length > 0)) {
-      return { state, memo, parity: traced.parity, sections, buffers };
+      return { state, memo, parity: traced.parity, sections, recallSections: recallSections(settings), buffers };
     }
   }
   throw new Error("could not generate a non-empty memo");
@@ -152,7 +160,7 @@ export function createSession({
     s.phase = "memo";
     s.memoStart = clock();
     s.memoMs = 0; s.recallMs = 0;
-    s.recall = Object.fromEntries(s.drill.sections.map((k) => [k, []]));
+    s.recall = Object.fromEntries(s.drill.recallSections.map((k) => [k, []]));
     s.active = firstSection();
     s.result = null;
     s.memoIndex = 0;
@@ -162,8 +170,8 @@ export function createSession({
   }
 
   // First quizzed section with letters (an empty section can't be typed into).
-  const nonEmpty = () => s.drill.sections.filter((k) => s.drill.memo[k].length > 0);
-  const firstSection = () => nonEmpty()[0] ?? s.drill.sections[0];
+  const nonEmpty = () => s.drill.recallSections.filter((k) => s.drill.memo[k].length > 0);
+  const firstSection = () => nonEmpty()[0] ?? s.drill.recallSections[0];
 
   function enterRecall(now) {
     s.phase = "recall";
@@ -191,14 +199,14 @@ export function createSession({
 
   // Trace mode: the user's letters are executed on the cube; any answer that solves it passes.
   function checkTrace(memo, recall) {
-    const typed = Object.fromEntries(s.drill.sections.map((k) => [k, s.recall[k].slice()]));
+    const typed = Object.fromEntries(s.drill.recallSections.map((k) => [k, s.recall[k].slice()]));
     const sim = simulate(toFacelets(s.drill.state), typed, s.drill.buffers);
     const valid = s.drill.sections.filter((k) => sim.sections[k].solved).length;
     const attempt = {
       id: newId(),
       ts: timestamp(),
       mode: "trace",
-      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace", order: cfg.order, ...s.drill.buffers },
+      settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, mode: "trace", memoOrder: cfg.memoOrder, recallOrder: cfg.recallOrder, ...s.drill.buffers },
       scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
       memo, recall,                       // memo = the app's own trace, for reference
       memoMs: Math.round(s.memoMs),       // time spent tracing
@@ -223,7 +231,7 @@ export function createSession({
       const prev = cfg;
       cfg = normalizeSettings({ ...cfg, ...next });
       const affectsDrill = prev.scope !== cfg.scope || effectiveQuiz(prev) !== effectiveQuiz(cfg)
-        || prev.order !== cfg.order || prev.edgeBuffer !== cfg.edgeBuffer || prev.cornerBuffer !== cfg.cornerBuffer;
+        || prev.memoOrder !== cfg.memoOrder || prev.recallOrder !== cfg.recallOrder || prev.edgeBuffer !== cfg.edgeBuffer || prev.cornerBuffer !== cfg.cornerBuffer;
       if (affectsDrill && upcoming) makeUpcoming();
       return cfg;
     },
@@ -289,12 +297,12 @@ export function createSession({
 
     /** Move recall focus to a section (Edges / Corners switch). */
     focus(section) {
-      if (s.phase === "recall" && s.drill.sections.includes(section)) s.active = section;
+      if (s.phase === "recall" && s.drill.recallSections.includes(section)) s.active = section;
     },
 
     /** The section after the active one, or null if the active one is last. */
     nextSection() {
-      const order = s.drill?.sections ?? [];
+      const order = s.drill?.recallSections ?? [];
       return order[order.indexOf(s.active) + 1] ?? null;
     },
 
@@ -303,7 +311,7 @@ export function createSession({
       if (s.phase !== "recall") return null;
       s.recallMs = Math.max(0, now - s.recallStart);
       const memo = {}, recall = {};
-      for (const k of s.drill.sections) {
+      for (const k of s.drill.recallSections) {
         memo[k] = s.drill.memo[k].join("");
         recall[k] = s.recall[k].join("");
       }
@@ -312,7 +320,7 @@ export function createSession({
       const attempt = {
         id: newId(),
         ts: timestamp(),
-        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime, order: cfg.order, ...s.drill.buffers },
+        settings: { quiz: effectiveQuiz(cfg), scope: cfg.scope, colours: cfg.colours, letters: cfg.letters, oneAtATime: cfg.oneAtATime, memoOrder: cfg.memoOrder, recallOrder: cfg.recallOrder, ...s.drill.buffers },
         scramble: s.drill.scrambleStatus === "ready" ? s.drill.scramble : null,
         memo, recall,
         memoMs: Math.round(s.memoMs),

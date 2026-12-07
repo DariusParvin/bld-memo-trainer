@@ -25,13 +25,13 @@ export function renderResult(app) {
   const { drill, result } = session.state;
   const { score, attempt } = result;
   const pct = score.total ? Math.round((score.correct / score.total) * 100) : 100;
-  const multi = drill.sections.length > 1;
+  const multi = drill.recallSections.length > 1;
   const show = displayOf(s);
 
-  const mistakes = drill.sections.flatMap((k) =>
+  const mistakes = drill.recallSections.flatMap((k) =>
     score.sections[k].mistakes.map((m) => `<li>${multi ? `<span class="muted">${TITLES[k]}:</span> ` : ""}${m}</li>`));
 
-  const recallRows = drill.sections.map((k) => {
+  const recallRows = drill.recallSections.map((k) => {
     const sec = score.sections[k];
     const letters = [...attempt.recall[k]];
     const body = letters.length
@@ -40,7 +40,7 @@ export function renderResult(app) {
     return `<div class="row"><h5>${TITLES[k]} · ${sec.correct} / ${sec.total}</h5>${body}</div>`;
   }).join("");
 
-  const expectedRows = drill.sections.map((k) => {
+  const expectedRows = drill.recallSections.map((k) => {
     const sec = score.sections[k];
     const matched = new Set(sec.ops.filter((o) => o.type === "match").map((o) => o.i));
     const letters = drill.memo[k];
