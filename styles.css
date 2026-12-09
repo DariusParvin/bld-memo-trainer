@@ -296,3 +296,14 @@ button:disabled { cursor: default; }
 .account .sync-synced { color: var(--ok); }
 .account .sync-error, .bad-text { color: var(--bad); }
 .link { color: var(--primary); text-decoration: underline; font-weight: 600; font-size: inherit; }
+
+/* ---- section tags: edges and corners each get a tint (not a cube colour) ---- */
+[data-sec=edges] { --sec: #0d8579; --sec-soft: #e2f4f1; }
+[data-sec=corners] { --sec: #7b45cc; --sec-soft: #efe8fb; }
+.sec-tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--sec-soft); color: var(--sec);
+           font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; line-height: 1.6; }
+.solo .pos .sec-tag { font-size: 12.5px; }
+.segs i.now { background: var(--sec, var(--primary)); }
+.section.active { border-color: var(--sec, var(--primary)); }
+.recall-switch button.on { color: var(--sec); }
+.go:disabled { background: #c9d2e3; color: #5d6679; box-shadow: none; transform: none; font-size: 15px; }

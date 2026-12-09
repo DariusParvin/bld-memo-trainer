@@ -5,6 +5,7 @@ import { el, onActions, bar, closeBtn } from "../dom.js";
 import { sequence, emptyTile, kindOf } from "../components/sticker.js";
 import { keypadHTML, bindKeypad, buzz, lastKeyAt } from "../components/keypad.js";
 import { LETTERS } from "../../cube/scheme.js";
+import { secTag } from "./memo.js";
 
 const TITLES = { edges: "Edges", corners: "Corners" };
 
@@ -19,10 +20,10 @@ export function renderRecall(app) {
     ${bar(closeBtn, `<span class="t sub">${trace ? "Your letters" : "Recall"}</span>`,
       `<button type="button" class="pill icon" data-act="back" aria-label="Delete (Backspace)">⌫</button>`)}
     ${drill.recallSections.length > 1 ? `<div class="seg recall-switch" role="radiogroup" aria-label="Section">
-      ${drill.recallSections.map((k) => `<button type="button" role="radio" data-act="focus" data-v="${k}">${TITLES[k]}</button>`).join("")}
+      ${drill.recallSections.map((k) => `<button type="button" role="radio" data-act="focus" data-v="${k}" data-sec="${k}">${TITLES[k]}</button>`).join("")}
     </div>` : ""}
     <div class="sections">
-      ${drill.recallSections.map((k) => `<button type="button" class="card section" data-act="focus" data-v="${k}">
+      ${drill.recallSections.map((k) => `<button type="button" class="card section" data-act="focus" data-v="${k}" data-sec="${k}">
         <h4></h4><div class="typed"></div></button>`).join("")}
     </div>
     <div class="spacer"></div>
@@ -50,7 +51,7 @@ export function renderRecall(app) {
       card.classList.toggle("active", active);
       card.setAttribute("aria-pressed", String(active));
       // No counts here: they would reveal how many letters are expected.
-      card.querySelector("h4").textContent = TITLES[k];
+      card.querySelector("h4").innerHTML = secTag(k);
       card.querySelector(".typed").innerHTML = sequence(typed, {
         // Recall is typed letters, so typed items always show their letter (on a token if colours are on).
         colours: s.colours, letters: true, kind: kindOf(k), pairs: s.pairs, size: "sm",

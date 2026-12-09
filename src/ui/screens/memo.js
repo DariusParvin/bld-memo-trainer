@@ -13,8 +13,11 @@ export function scrambleText(drill) {
   return `<span class="muted">Generating scramble…</span>`;
 }
 
+/** Section name as a coloured tag (edges / corners each have their own tint). */
+export const secTag = (key) => `<span class="sec-tag" data-sec="${key}">${TITLES[key]}</span>`;
+
 export function sectionTitle(key, letters, parity) {
-  const bits = [TITLES[key], letters.length];
+  const bits = [secTag(key), letters.length];
   if (key === "edges" && parity) bits.push(`<span class="parity">parity</span>`);
   return bits.join(" · ");
 }
@@ -38,7 +41,7 @@ function soloHTML(drill) {
     `<span class="segs" data-sec="${k}">${items.map((it, j) => (it.section === k ? `<i data-j="${j}"></i>` : "")).join("")}</span>`,
   ).join("");
   const empty = drill.sections.filter((k) => !drill.memo[k].length)
-    .map((k) => `<p class="muted solo-note">${TITLES[k]}: already solved</p>`).join("");
+    .map((k) => `<p class="muted solo-note">${secTag(k)} already solved</p>`).join("");
   return `<div class="card solo">
       <h4 class="pos" aria-live="polite"></h4>
       <div class="progress" aria-hidden="true">${segs}</div>
@@ -73,9 +76,19 @@ export function renderMemo(app) {
   const update = () => { timer.textContent = clock(session.memoElapsed()); };
   update();
 
+  // One at a time: "I've got it" unlocks once every item has been shown at least once.
+  const doneBtn = root.querySelector('[data-act="done"]');
+  let allSeen = !solo || memoItems(drill).length === 0;
+  const setProgress = (seen, total) => {
+    allSeen = seen >= total;
+    doneBtn.disabled = !allSeen;
+    doneBtn.textContent = allSeen ? "I've got it" : `View every letter first · ${total - seen} left`;
+  };
+  const finish = () => { if (allSeen) app.endMemo(); };
+
   onActions(root, {
     home: () => app.home(),
-    done: () => app.endMemo(),
+    done: finish,
     toggleScramble: (b) => {
       scr.hidden = !scr.hidden;
       b.setAttribute("aria-expanded", String(!scr.hidden));
@@ -84,14 +97,14 @@ export function renderMemo(app) {
   });
 
   let go = () => false;
-  if (solo) go = bindSolo(root, session, drill, s);
+  if (solo) go = bindSolo(root, session, drill, s, setProgress);
 
   return {
     el: root,
     tick: update,
     onScramble() { scr.querySelector(".scr").innerHTML = scrambleText(drill); },
     onKey(e) {
-      if (e.key === " " || e.key === "Enter") { app.endMemo(); return true; }
+      if (e.key === " " || e.key === "Enter") { finish(); return true; }
       if (e.key === "ArrowRight") return go(1);
       if (e.key === "ArrowLeft") return go(-1);
       return false;
@@ -100,7 +113,7 @@ export function renderMemo(app) {
 }
 
 /** Wire one-at-a-time navigation. Returns go(dir) for the keyboard. */
-function bindSolo(root, session, drill, s) {
+function bindSolo(root, session, drill, s, onProgress) {
   const items = memoItems(drill);
   const show = displayOf(s);
   const pos = root.querySelector(".pos");
@@ -115,7 +128,7 @@ function bindSolo(root, session, drill, s) {
     seen.add(j);
     const total = drill.memo[it.section].length;
     const parity = it.section === "edges" && drill.parity ? ` · <span class="parity">parity</span>` : "";
-    pos.innerHTML = `${TITLES[it.section]} <b>${it.i + 1}</b> / ${total}${parity}`;
+    pos.innerHTML = `${secTag(it.section)} <b>${it.i + 1}</b> / ${total}${parity}`;
     item.innerHTML = tile(it.letter, { ...show, kind: kindOf(it.section), size: "xl" });
     item.dataset.j = j;
     segs.forEach((sg) => {
@@ -124,6 +137,7 @@ function bindSolo(root, session, drill, s) {
     });
     prev.disabled = j === 0;
     next.disabled = j === items.length - 1;
+    onProgress(seen.size, items.length);
   };
 
   const go = (dir) => {
