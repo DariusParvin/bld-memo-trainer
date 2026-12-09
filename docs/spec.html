@@ -63,7 +63,7 @@
 <body>
 <main>
   <h1>BLD Memo Trainer</h1>
-  <p class="sub">A no‑backend, phone‑first web app for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
+  <p class="sub">A phone‑first web app (static, with optional Google sign‑in for cloud history) for practising the <strong>memorisation</strong> phase of blindfolded 3×3 solving (Old Pochmann), in isolation, with memo that matches real scrambles.</p>
   <p class="meta">Status: <strong>v1 in progress — M1–M4 done, plus tracing mode (v4); live</strong> at <a href="https://dariusparvin.github.io/bld-memo-trainer/">dariusparvin.github.io/bld-memo-trainer</a> · Last updated 2026‑12‑01 · Repo: github.com/DariusParvin/bld-memo-trainer</p>
 
   <nav class="toc">
@@ -94,7 +94,7 @@
     <li><strong>Goal:</strong> memo is always <em>realistic</em> — the exact letters a real scramble would produce.</li>
     <li><strong>Goal:</strong> grow iteratively; every release is independently useful.</li>
     <li><strong>Long‑term:</strong> an all‑in‑one BLD trainer — memo, tracing, execution drills, full timed solves.</li>
-    <li><strong>Non‑goals (for now):</strong> accounts, backend, sync, big cubes, accessibility for colour‑blindness (the cube itself requires colour vision).</li>
+    <li><strong>Non‑goals (for now):</strong> social features / leaderboards, big cubes, accessibility for colour‑blindness (the cube itself requires colour vision).</li>
   </ul>
 
   <!-- ============================================================ -->
@@ -330,7 +330,18 @@ localStorage["bld.attempts.v1"] = [ {
     <li>Plain HTML/CSS/JS, ES modules, <strong>no build step</strong>. <code>index.html</code> at repo root (GitHub Pages serves it).</li>
     <li>Dev: any static server, e.g. <code>python3 -m http.server</code> (ES modules don't load from <code>file://</code>).</li>
     <li>Tests: Node's built‑in runner (<code>node --test</code>, Node ≥ 22: cubing.js workers need <code>process.getBuiltinModule</code>). Minimal <code>package.json</code> with <code>"type": "module"</code> and a <code>test</code> script; no runtime dependencies installed via npm. The only npm package is the <code>cubing</code> devDependency used by the scramble tests (skipped if not installed).</li>
-    <li>Only external runtime dependency: cubing.js from CDN, isolated behind <code>src/scramble/</code> so it can be swapped.</li>
+    <li>External runtime dependencies, both from CDNs and both optional at load: cubing.js (isolated behind <code>src/scramble/</code>) and supabase‑js (pinned <code>@supabase/supabase-js@2.119.0/+esm</code> on jsDelivr, isolated behind <code>src/sync/</code>).</li>
+  </ul>
+
+  <h3 id="accounts">Accounts &amp; cloud sync (Supabase)</h3>
+  <ul>
+    <li><strong>Optional.</strong> Everything works signed out; localStorage stays the source the app reads. If the auth library can't load (offline), the app just has no account UI.</li>
+    <li>Supabase project <code>bld-memo-trainer</code> (ref <code>cztwkwzabrfednsqxjxs</code>, us‑east‑1). URL and publishable key in <code>src/sync/config.js</code> (public by design). Google is the only provider; OAuth uses PKCE and returns to the page it started from (allowed redirect URLs: the GitHub Pages URL and <code>http://127.0.0.1:8778/**</code> for dev).</li>
+    <li>Tables (row‑level security, each user reads/writes only their own rows; <code>anon</code> has no grants): <code>attempts(user_id, id, ts, data jsonb)</code>, primary key <code>(user_id, id)</code>, <code>data</code> = the attempt object exactly as stored locally; <code>settings(user_id, data jsonb, updated_at)</code>.</li>
+    <li><strong>Sync</strong> (<code>src/sync/sync.js</code>, DOM‑free, tested with a fake backend): on sign‑in and on every load with a session, compare attempt ids; upload local attempts the server lacks, download the server's that are missing locally (attempts are immutable apart from a late scramble, so ids are enough). New attempts (and the late scramble) are pushed as they happen; a failed push shows an error and the next sync retries it.</li>
+    <li>The device remembers which account its history belongs to (<code>bld.syncOwner.v1</code>). Never signed in → the local history is added to the account. A <em>different</em> account signs in → the local history is replaced by that account's (never uploaded into it). Signing out keeps the device's history.</li>
+    <li>Settings: last change wins, by timestamp (<code>bld.settingsAt.v1</code> locally, <code>updated_at</code> on the server). A device that never changed its settings takes the server's.</li>
+    <li>UI: home bar shows "Sign in" (signed out) or the avatar (signed in; red dot on a sync error); Settings starts with an Account card (Sign in with Google · name/email · sync status with Retry · Sign out).</li>
   </ul>
 <pre><code>index.html
 styles.css
@@ -350,9 +361,13 @@ src/
     session.js         drill state machine (setup → memo → delay → recall → result)
   ui/
     screens/*.js       home, memo, delay, recall, result, settings; trace, traceResult (tracing mode)
-    components/*.js    colour token / letter tile, keypad, cube net, cube3d (CSS 3D cube), cubeview (3D / Net stage)
+    components/*.js    account (sign-in pill + card), intro popup, colour token / letter tile, keypad, cube net, cube3d (CSS 3D cube), cubeview (3D / Net stage)
   stats/
-    store.js           settings + attempts persistence, export/import
+    store.js           settings + attempts persistence, export/import, merge for sync
+  sync/
+    config.js          Supabase URL, publishable key, pinned library URL
+    sync.js            two-way sync of attempts + settings (DOM-free, injected backend)
+    supabase.js        browser-only: Google sign-in + the table backend
     summary.js         averages, streaks, success rate
 test/
   *.test.js</code></pre>
@@ -473,6 +488,7 @@ test/
     <li>2026‑12‑01 — Section order is a setting, <strong>corners first</strong> by default (edges first selectable). It only reorders <code>drill.sections</code>; checking is unaffected (edges and corners are independent). Recorded in attempt settings as <code>order</code>.</li>
     <li>2026‑12‑07 — Order split into <strong>Memo order</strong> (default edges first) and <strong>Recall order</strong> (default corners first). <code>drill.sections</code> = memo order, <code>drill.recallSections</code> = recall order (recall, results, attempt <code>recall</code> keys). Attempt settings record <code>memoOrder</code> / <code>recallOrder</code>. The "Before you start" popup also states both orders.</li>
     <li>2026‑12‑07 — Bug fix: on phones, typing the letter that wrapped the active section's row (e.g. the 8th corner) could switch recall to the other section. The cards grew and pushed the keypad down between the key's <code>pointerdown</code> and the tap's late <code>click</code>, which landed on the section card under the finger. The keypad now cancels the touch's click (<code>touchstart</code> preventDefault), and recall ignores a section switch within 600 ms of a key press.</li>
+    <li>2026‑12‑09 — Accounts: optional Google sign‑in via Supabase, so a user's attempts and settings live in the cloud and follow them across devices. Local‑first: localStorage stays the app's source; sync copies attempts both ways by id and settings by last change. "No backend" and "accounts / sync" dropped from the non‑goals. Details in §9 Accounts &amp; cloud sync.</li>
   </ul>
 
   <!-- ============================================================ -->

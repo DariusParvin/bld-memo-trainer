@@ -1,5 +1,6 @@
 // Settings (persisted). Scope and quiz live on the home screen; the rest are here.
 import { el, onActions, bar } from "../dom.js";
+import { accountCard } from "../components/account.js";
 
 const ON_OFF = [[true, "On"], [false, "Off"]];
 const ROWS = [
@@ -31,6 +32,7 @@ export function renderSettings(app) {
   const root = el(`<section class="screen settings">
     ${bar(`<button type="button" class="pill" data-act="home" aria-label="Back (Esc)">‹ Back</button>`,
       `<span class="t sub">Settings</span>`, `<span class="pill ghost" aria-hidden="true"></span>`)}
+    ${accountCard(app.account)}
     ${ROWS.map((r) => `<div class="card setting">
       <h4>${r.label}</h4>
       <div class="seg" role="radiogroup" aria-label="${r.label}">
@@ -46,6 +48,9 @@ export function renderSettings(app) {
 
   onActions(root, {
     home: () => app.go("home"),
+    signin: () => app.account.signIn(),
+    signout: () => app.account.signOut(),
+    resync: () => app.account.resync(),
     set: (b) => {
       const row = ROWS.find((r) => r.k === b.dataset.k);
       const [v] = row.opts.find(([val]) => String(val) === b.dataset.v);

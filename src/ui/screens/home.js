@@ -3,6 +3,7 @@ import { el, onActions } from "../dom.js";
 import { secs } from "../format.js";
 import { effectiveQuiz } from "../../drill/session.js";
 import { todaySummary } from "../../stats/summary.js";
+import { accountPill } from "../components/account.js";
 
 const SCOPES = [
   { id: "full", name: "Full cube", sub: "every piece", rows: [1, 1, 1] },
@@ -37,7 +38,7 @@ export function renderHome(app) {
   const root = el(`<section class="screen home">
     <header class="bar">
       <div class="brand">${logo}<span class="title">BLD Memo</span></div>
-      <button type="button" class="pill" data-act="settings">Settings</button>
+      <div class="bar-btns">${accountPill(app.account)}<button type="button" class="pill" data-act="settings">Settings</button></div>
     </header>
     <div class="card">
       <h4>Mode</h4>
@@ -84,6 +85,7 @@ export function renderHome(app) {
     quiz: (b) => app.changeSettings({ quiz: b.dataset.v }),
     start: () => app.start(),
     settings: () => app.go("settings"),
+    signin: () => app.account.signIn(),
   });
 
   return {

@@ -1,6 +1,6 @@
 # BLD Memo Trainer
 
-No-backend, phone-first web app for practising Rubik's cube blindfold memo (Old Pochmann, Speffz).
+Phone-first static web app for practising Rubik's cube blindfold memo (Old Pochmann, Speffz). Optional Google sign-in syncs history to Supabase (`src/sync/`, spec §9 "Accounts & cloud sync").
 
 - **The spec is the source of truth:** `docs/spec.html` (decisions, engine rules, UI, tests, milestones). Read it fully before implementing. Update it (and its decision log) when a decision changes.
 - **Visual reference:** `docs/mockups.html`, version B ("Stickers") is the default style.

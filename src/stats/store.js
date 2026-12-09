@@ -7,6 +7,8 @@ import { normalizeSettings } from "../drill/session.js";
 export const SETTINGS_KEY = "bld.settings.v1";
 export const ATTEMPTS_KEY = "bld.attempts.v1";
 export const INTRO_KEY = "bld.intro.v1";
+export const OWNER_KEY = "bld.syncOwner.v1";
+export const SETTINGS_AT_KEY = "bld.settingsAt.v1";
 
 /** Minimal in-memory Storage (fallback when localStorage is unavailable, and for tests). */
 export function memoryStorage(initial = {}) {
@@ -83,7 +85,11 @@ export function createStore(storage = defaultStorage()) {
     markIntroSeen: () => writeJSON(INTRO_KEY, true),
 
     loadSettings: () => normalizeSettings(readJSON(SETTINGS_KEY)),
-    saveSettings: (s) => writeJSON(SETTINGS_KEY, normalizeSettings(s)),
+    /** `at`: when the change was made (ISO), so sync can tell which copy is newer. */
+    saveSettings: (s, at = new Date().toISOString()) =>
+      writeJSON(SETTINGS_KEY, normalizeSettings(s)) && writeJSON(SETTINGS_AT_KEY, at),
+    /** When settings were last changed on this device (ISO), or null if never. */
+    settingsUpdatedAt: () => { const v = readJSON(SETTINGS_AT_KEY); return typeof v === "string" ? v : null; },
 
     /** All stored attempts, oldest first (a copy). */
     loadAttempts: () => attempts().slice(),
@@ -101,5 +107,27 @@ export function createStore(storage = defaultStorage()) {
       Object.assign(a, fields);
       return writeJSON(ATTEMPTS_KEY, attempts());
     },
+
+    /** Add attempts from elsewhere (the server) that aren't stored yet; keeps oldest-first order.
+     *  Malformed ones are skipped. Returns how many were added. */
+    mergeAttempts(list) {
+      const have = new Set(attempts().map((a) => a.id));
+      const fresh = (Array.isArray(list) ? list : []).filter((a) => isAttempt(a) && !have.has(a.id)).map(cleanAttempt);
+      if (!fresh.length) return 0;
+      attemptsCache = [...attempts(), ...fresh].sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
+      writeJSON(ATTEMPTS_KEY, attemptsCache);
+      return fresh.length;
+    },
+
+    /** Replace every stored attempt (a different account signed in on this device). */
+    replaceAttempts(list) {
+      attemptsCache = [];
+      writeJSON(ATTEMPTS_KEY, attemptsCache);
+      return this.mergeAttempts(list);
+    },
+
+    /** Id of the account this device's history belongs to (null = never signed in). */
+    syncOwner: () => { const v = readJSON(OWNER_KEY); return typeof v === "string" ? v : null; },
+    setSyncOwner: (id) => writeJSON(OWNER_KEY, id),
   };
 }

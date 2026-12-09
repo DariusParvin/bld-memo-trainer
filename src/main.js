@@ -11,6 +11,7 @@ import { renderSettings } from "./ui/screens/settings.js";
 import { renderTrace } from "./ui/screens/trace.js";
 import { renderTraceResult } from "./ui/screens/traceResult.js";
 import { introDialog } from "./ui/components/intro.js";
+import { createSync } from "./sync/sync.js";
 
 const SCREENS = {
   home: renderHome,
@@ -37,7 +38,11 @@ function attachScramble(drill) {
     (scr) => { drill.scramble = scr; drill.scrambleStatus = "ready"; },
     (err) => { console.warn("scramble unavailable:", err?.message ?? err); drill.scrambleStatus = "unavailable"; },
   ).then(() => {
-    if (drill.attemptId && drill.scrambleStatus === "ready") store.updateAttempt(drill.attemptId, { scramble: drill.scramble });
+    if (drill.attemptId && drill.scrambleStatus === "ready") {
+      store.updateAttempt(drill.attemptId, { scramble: drill.scramble });
+      const a = store.loadAttempts().find((x) => x.id === drill.attemptId);
+      if (a) cloudSync?.pushAttempt(a);
+    }
     if (session.state.drill === drill) current?.onScramble?.();
   });
 }
@@ -82,12 +87,50 @@ const screenFor = (phase) =>
   (session.state.drill?.mode === "trace" && SCREEN_IN_TRACE[phase]) || phase;
 const sync = () => show(screenFor(session.phase));
 
+// ---- account + cloud sync (optional; the app works fully signed out) ----
+const account = {
+  ready: false,       // the auth library loaded
+  user: null,         // { id, email, name, avatar }
+  error: null,        // sign-in error to show once
+  sync: null,         // sync.state once created
+  signIn: () => cloud?.signIn().catch((e) => accountError(e.message)),
+  signOut: () => cloud?.signOut().catch((e) => accountError(e.message)),
+  resync: () => cloudSync?.resync(),
+};
+let cloud = null;
+let cloudSync = null;
+const refreshIfAccountShown = () => { if (view === "home" || view === "settings") show(view); };
+function accountError(msg) { account.error = msg; refreshIfAccountShown(); }
+
+import("./sync/supabase.js").then(({ createCloud }) => createCloud({
+  onUser(user) {
+    account.user = user;
+    // onUser is deferred (setTimeout), so `cloudSync` below already exists; guard anyway.
+    if (cloudSync) { if (user) cloudSync.signedIn(user); else cloudSync.signedOut(); }
+    refreshIfAccountShown();
+  },
+  onError: accountError,
+})).then((c) => {
+  cloud = c;
+  cloudSync = createSync({
+    store,
+    backend: c.backend,
+    applySettings: (s) => { session.setSettings(s); },
+    onChange: (st) => { account.sync = st; refreshIfAccountShown(); },
+  });
+  account.sync = cloudSync.state;
+  account.ready = true;
+  if (account.user) cloudSync.signedIn(account.user);
+  refreshIfAccountShown();
+}).catch((err) => console.warn("accounts unavailable:", err?.message ?? err));
+
 const app = {
-  session, store,
+  session, store, account,
   go: (name) => show(name),
   changeSettings(patch) {
     session.setSettings(patch);
     store.saveSettings(session.settings);
+    cloudSync?.pushSettings();
     show(view);
   },
   start() {
@@ -102,6 +145,7 @@ const app = {
     const attempt = session.check();
     if (!attempt) return;
     store.addAttempt(attempt);
+    cloudSync?.pushAttempt(attempt);
     if (session.state.drill.scrambleStatus === "pending") session.state.drill.attemptId = attempt.id;
     sync();
   },
