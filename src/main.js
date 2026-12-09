@@ -10,6 +10,7 @@ import { renderDelay } from "./ui/screens/delay.js";
 import { renderSettings } from "./ui/screens/settings.js";
 import { renderTrace } from "./ui/screens/trace.js";
 import { renderTraceResult } from "./ui/screens/traceResult.js";
+import { renderProgress } from "./ui/screens/progress.js";
 import { introDialog } from "./ui/components/intro.js";
 import { createSync } from "./sync/sync.js";
 
@@ -22,6 +23,7 @@ const SCREENS = {
   settings: renderSettings,
   trace: renderTrace,
   traceResult: renderTraceResult,
+  progress: renderProgress,
 };
 
 const store = createStore();
@@ -116,7 +118,11 @@ import("./sync/supabase.js").then(({ createCloud }) => createCloud({
     store,
     backend: c.backend,
     applySettings: (s) => { session.setSettings(s); },
-    onChange: (st) => { account.sync = st; refreshIfAccountShown(); },
+    onChange: (st) => {
+      account.sync = st;
+      refreshIfAccountShown();
+      if (view === "progress" && st.status === "synced" && st.added) show(view); // new attempts arrived
+    },
   });
   account.sync = cloudSync.state;
   account.ready = true;

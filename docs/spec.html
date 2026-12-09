@@ -239,7 +239,7 @@
   <h3>Stats &amp; history (localStorage)</h3>
   <ul>
     <li>Every attempt is stored (schema below) — keep raw memo and recall so the v2 heatmap can be computed from existing history.</li>
-    <li>Stats screen: today's count, success rate, averages of memo time and accuracy over last 5 / 12 / 50, current daily streak, and a scrollable history list (tap → that attempt's result screen).</li>
+    <li><strong>Progress screen</strong> (built 2026‑12‑09; "Progress &amp; history ›" in home's Today card): filters in one row at the top — <em>Attempts</em> (Memo drill / Tracing, all or one scope; only scopes with attempts are listed, with counts), <em>Pieces</em> (any / both / edges / corners; middle slice counts as edges) and <em>Chart</em> (memo drill: memo time, accuracy, recall time; tracing: trace time, valid). Tiles: attempts, best (not for pass/fail "valid"), average of last 5 and last 12. Chart: one dot per attempt in order (x = attempt number) plus an average‑of‑5 line, one y‑axis (clock‑friendly time steps, or 0–100%), crosshair + tooltip snapping to the nearest attempt (mouse, touch drag, ← → on the focused chart). History list (newest first, 50 at a time, same filters) is the table view; tapping a row shows memo vs recall per section, times and scramble. Logic in <code>src/stats/progress.js</code> (DOM‑free, tested). Still to do from M5: daily streak, tap → full result screen.</li>
     <li>Export / import history as JSON (simple buttons on stats screen).</li>
   </ul>
 
@@ -361,7 +361,7 @@ src/
     session.js         drill state machine (setup → memo → delay → recall → result)
   ui/
     screens/*.js       home, memo, delay, recall, result, settings; trace, traceResult (tracing mode)
-    components/*.js    account (sign-in pill + card), intro popup, colour token / letter tile, keypad, cube net, cube3d (CSS 3D cube), cubeview (3D / Net stage)
+    components/*.js    account (sign-in pill + card), intro popup, linechart (progress chart), colour token / letter tile, keypad, cube net, cube3d (CSS 3D cube), cubeview (3D / Net stage)
   stats/
     store.js           settings + attempts persistence, export/import, merge for sync
   sync/
@@ -369,6 +369,7 @@ src/
     sync.js            two-way sync of attempts + settings (DOM-free, injected backend)
     supabase.js        browser-only: Google sign-in + the table backend
     summary.js         averages, streaks, success rate
+    progress.js        progress page: filters, metrics, rolling means, axis ticks
 test/
   *.test.js</code></pre>
 
@@ -490,6 +491,7 @@ test/
     <li>2026‑12‑07 — Bug fix: on phones, typing the letter that wrapped the active section's row (e.g. the 8th corner) could switch recall to the other section. The cards grew and pushed the keypad down between the key's <code>pointerdown</code> and the tap's late <code>click</code>, which landed on the section card under the finger. The keypad now cancels the touch's click (<code>touchstart</code> preventDefault), and recall ignores a section switch within 600 ms of a key press.</li>
     <li>2026‑12‑09 — Accounts: optional Google sign‑in via Supabase, so a user's attempts and settings live in the cloud and follow them across devices. Local‑first: localStorage stays the app's source; sync copies attempts both ways by id and settings by last change. "No backend" and "accounts / sync" dropped from the non‑goals. Details in §9 Accounts &amp; cloud sync.</li>
     <li>2026‑12‑09 — One‑at‑a‑time memo: "I've got it" (and Enter/Space) stays disabled until every item has been shown at least once; the button reads "View every letter first · N left" meanwhile. Section names (memo, one‑at‑a‑time position, recall cards, result) are coloured tags: edges teal, corners purple (not cube colours); the current progress segment, the active recall card's border and the recall switch use the same tint.</li>
+    <li>2026‑12‑09 — Progress &amp; history page (most of M5's stats screen): filterable history plus a chart of one chosen metric per attempt with an average‑of‑5 line. Plain "average" (mean), not WCA‑style trimmed averages. Export/import and streaks not built yet.</li>
   </ul>
 
   <!-- ============================================================ -->

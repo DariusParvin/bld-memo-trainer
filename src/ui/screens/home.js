@@ -68,7 +68,7 @@ export function renderHome(app) {
       ${s.scope === "E" ? `<p class="hint">The middle slice has no corners, so only edges are ${trace ? "traced" : "quizzed"}.</p>` : ""}
     </div>
     <div class="card">
-      <h4>Today</h4>
+      <div class="card-head"><h4>Today</h4><button type="button" class="link-btn" data-act="progress">Progress &amp; history ›</button></div>
       <div class="today">
         <span><b>${today.count}</b> ${trace ? (today.count === 1 ? "cube" : "cubes") : today.count === 1 ? "drill" : "drills"}</span>
         <span><b>${acc}</b> ${trace ? "valid" : "accuracy"}</span>
@@ -86,6 +86,7 @@ export function renderHome(app) {
     start: () => app.start(),
     settings: () => app.go("settings"),
     signin: () => app.account.signIn(),
+    progress: () => app.go("progress"),
   });
 
   return {
