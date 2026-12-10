@@ -79,12 +79,13 @@ export function renderMemo(app) {
   // One at a time: "I've got it" unlocks once every item has been shown at least once.
   const doneBtn = root.querySelector('[data-act="done"]');
   let allSeen = !solo || memoItems(drill).length === 0;
+  // Until then the same button steps forward ("Next"), so it's never a dead end.
   const setProgress = (seen, total) => {
     allSeen = seen >= total;
-    doneBtn.disabled = !allSeen;
-    doneBtn.textContent = allSeen ? "I've got it" : `View every letter first · ${total - seen} left`;
+    doneBtn.textContent = allSeen ? "I've got it" : "Next ›";
+    doneBtn.classList.toggle("next", !allSeen);
   };
-  const finish = () => { if (allSeen) app.endMemo(); };
+  const finish = () => { if (allSeen) app.endMemo(); else go(1); };
 
   onActions(root, {
     home: () => app.home(),

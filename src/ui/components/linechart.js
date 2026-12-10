@@ -13,6 +13,7 @@ const H = 220, M = { l: 44, r: 14, t: 12, b: 30 };
  */
 export function drawLineChart(host, cfg) {
   const { points, unit, fmt, date, name, window } = cfg;
+  const result = cfg.result ?? ((a) => (a.success ? "✓ Success" : "✕ Missed"));
   const W = Math.max(260, host.clientWidth || 330);
   const pw = W - M.l - M.r, ph = H - M.t - M.b;
   const n = points.length;
@@ -30,7 +31,7 @@ export function drawLineChart(host, cfg) {
   const grid = ticks.map((t) => `<line class="grid" x1="${M.l}" x2="${W - M.r}" y1="${y(t)}" y2="${y(t)}"/>
     <text class="ax" x="${M.l - 6}" y="${y(t) + 4}" text-anchor="end">${tick(t)}</text>`).join("");
   const dots = points.filter((p) => p.v != null)
-    .map((p) => `<circle class="dot" cx="${x(p.i)}" cy="${y(p.v)}" r="${r}"/>`).join("");
+    .map((p) => `<circle class="dot ${p.a.success ? "ok" : "miss"}" cx="${x(p.i)}" cy="${y(p.v)}" r="${r}"/>`).join("");
   let d = "";
   points.forEach((p) => { if (p.avg != null) d += `${d ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.avg).toFixed(1)}`; });
   // x-axis: first and last attempt numbers, plus the middle when there's room
@@ -63,7 +64,10 @@ export function drawLineChart(host, cfg) {
     cur = i;
     const p = points[i], px = x(i);
     xhair.setAttribute("x1", px); xhair.setAttribute("x2", px); xhair.setAttribute("visibility", "visible");
-    if (p.v != null) { hl.setAttribute("cx", px); hl.setAttribute("cy", y(p.v)); hl.setAttribute("visibility", "visible"); }
+    if (p.v != null) {
+      hl.setAttribute("cx", px); hl.setAttribute("cy", y(p.v)); hl.setAttribute("visibility", "visible");
+      hl.setAttribute("class", `hl-dot ${p.a.success ? "ok" : "miss"}`);
+    }
     else hl.setAttribute("visibility", "hidden");
     if (p.avg != null) { hla.setAttribute("cx", px); hla.setAttribute("cy", y(p.avg)); hla.setAttribute("visibility", "visible"); }
     else hla.setAttribute("visibility", "hidden");
@@ -78,7 +82,11 @@ export function drawLineChart(host, cfg) {
     row("t-v", p.v == null ? "–" : fmt(p.v), name);
     if (p.avg != null) row("t-avg", fmt(p.avg), `avg of ${window}`);
     const meta = document.createElement("div"); meta.className = "t-meta";
-    meta.textContent = `#${i + 1} · ${date(p.a)}`; tip.append(meta);
+    meta.textContent = `#${i + 1} · ${date(p.a)}`;
+    const res = document.createElement("div");
+    res.className = `t-res ${p.a.success ? "ok" : "miss"}`;
+    res.textContent = result(p.a);
+    tip.append(res, meta);
     tip.hidden = false;
     // Inside the plot, beside the crosshair (flips to the left past the middle), so it never covers the title.
     const tw = tip.offsetWidth;

@@ -57,7 +57,7 @@ export function renderProgress(app) {
     <div class="tiles">${tiles.map(([l, v]) => `<div class="tile"><span>${l}</span><b>${v}</b></div>`).join("")}</div>
     <div class="card chart-card">
       <h4>${esc(metric.name)} per attempt</h4>
-      ${s.count ? `<div class="legend" aria-hidden="true"><span><i class="k-dot"></i>Each attempt</span>${s.count >= WINDOW ? `<span><i class="k-line"></i>Average of ${WINDOW}</span>` : ""}</div>
+      ${s.count ? `<div class="legend" aria-hidden="true"><span><i class="k-dot ok"></i>${kind === "trace" ? "Valid" : "Success"}</span><span><i class="k-dot miss"></i>${kind === "trace" ? "Not valid" : "Missed"}</span>${s.count >= WINDOW ? `<span><i class="k-line"></i>Average of ${WINDOW}</span>` : ""}</div>
       <div class="chart-host"></div>
       <p class="hint">Oldest on the left. ${metric.unit === "ms" ? "Lower is better." : "Higher is better."} Tap or drag across the chart to read an attempt.${s.count < WINDOW ? ` The average-of-${WINDOW} line appears after ${WINDOW} attempts.` : ""}</p>`
       : `<p class="muted">No attempts match these filters yet.</p>`}
@@ -94,6 +94,8 @@ export function renderProgress(app) {
     const draw = () => drawLineChart(host, {
       points: s.points, window: WINDOW, unit: metric.unit, fmt,
       date: (a) => when(a), name: metric.name,
+      result: (a) => (kind === "trace" ? (a.success ? "✓ Valid" : "✕ Not valid")
+        : `${a.success ? "✓" : "✕"} ${a.correct}/${a.total} correct`),
     });
     let w = 0;
     ro = new ResizeObserver(() => { if (host.clientWidth && host.clientWidth !== w) { w = host.clientWidth; draw(); } });

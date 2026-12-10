@@ -325,17 +325,23 @@ button:disabled { cursor: default; }
 .tile b { display: block; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: -2px 0 6px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.k-dot { width: 8px; height: 8px; border-radius: 50%; background: #9aaccc; }
+.k-dot { width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; }
+.k-dot.ok { background: var(--ok); }
+.k-dot.miss { background: #fff; border: 2px solid var(--bad); }
 .k-line { width: 16px; height: 2px; border-radius: 1px; background: var(--primary); }
 .chart-host { width: 100%; min-height: 220px; }
 .lc-svg { display: block; touch-action: pan-y; outline-offset: 4px; }
 .lc .grid { stroke: #edf0f5; stroke-width: 1; }
 .lc .base { stroke: #d5dbe6; stroke-width: 1; }
 .lc .ax { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.lc .dot { fill: #9aaccc; stroke: #fff; stroke-width: 1.5; }
+.lc .dot { stroke-width: 1.5; }
+.lc .dot.ok { fill: var(--ok); stroke: #fff; }
+.lc .dot.miss { fill: #fff; stroke: var(--bad); stroke-width: 2; }
 .lc .avg { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .lc .xhair { stroke: #b5bfd0; stroke-width: 1; }
-.lc .hl-dot { fill: #6f84ad; stroke: #fff; stroke-width: 2; }
+.lc .hl-dot { stroke-width: 2; }
+.lc .hl-dot.ok { fill: var(--ok); stroke: #fff; }
+.lc .hl-dot.miss { fill: #fff; stroke: var(--bad); stroke-width: 3; }
 .lc .hl-avg { fill: var(--primary); stroke: #fff; stroke-width: 2; }
 .lc .hit { cursor: crosshair; }
 .lc-tip { position: absolute; top: 2px; background: #fff; border-radius: 10px; padding: 7px 10px;
@@ -363,3 +369,7 @@ button:disabled { cursor: default; }
 .d-line code, .h-detail code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
 .history .more { margin-top: 10px; padding: 11px; font-size: 15px; }
 .h-detail .hint code { word-break: normal; font-weight: 500; font-size: 12.5px; }
+.lc-tip .t-res { font-weight: 700; color: var(--fg); }
+.lc-tip .t-res.ok::first-letter { color: var(--ok); }
+.lc-tip .t-res.miss::first-letter { color: var(--bad); }
+.go.next { background: var(--primary-soft); color: var(--primary); box-shadow: inset 0 0 0 2px #cfdcf7; }
